@@ -1,0 +1,152 @@
+model Firm {
+    id   String @id @default(uuid())
+    slug String @unique
+
+    title   String
+    logoUrl String
+
+    yearsInOperation Float
+
+    isDeleted Boolean @default(false)
+    hidden    Boolean @default(false)
+
+    assets         AssetsOnFirm[]
+    brokers        BrokerOnFirm[]
+    platforms      PlatformOnFirm[]
+    paymentMethods PaymentMethodOnFirm[]
+    payoutMethods  PayoutMethodOnFirm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+// Many-to-many between Firm and Broker
+model BrokerOnFirm {
+    id       String @id @default(uuid())
+    firmId   String
+    brokerId String
+
+    firm   Firm   @relation(fields: [firmId], references: [id])
+    broker Broker @relation(fields: [brokerId], references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+model AssetsOnFirm {
+    id       String @id @default(uuid())
+    firmId   String
+    brokerId String
+
+    firm   Firm   @relation(fields: [firmId], references: [id])
+    assets Assets @relation(fields: [brokerId], references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+model Broker {
+    id String @id @default(uuid())
+
+    title   String
+    logoUrl String
+
+    firms BrokerOnFirm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+// Many-to-many between Firm and Platform
+model PlatformOnFirm {
+    id         String @id @default(uuid())
+    firmId     String
+    platformId String
+
+    firm     Firm     @relation(fields: [firmId], references: [id])
+    platform Platform @relation(fields: [platformId], references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+model Platform {
+    id String @id @default(uuid())
+
+    title         String
+    imageUrl      String
+    maxAllocation Float
+
+    promoId String
+    promo   Promo  @relation(fields: [promoId], references: [id])
+
+    firms PlatformOnFirm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+// Many-to-many between Firm and PaymentMethod (for payment)
+model PaymentMethodOnFirm {
+    id              String @id @default(uuid())
+    firmId          String
+    paymentMethodId String
+
+    firm          Firm          @relation(fields: [firmId], references: [id])
+    paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+// Many-to-many between Firm and PaymentMethod (for payout)
+model PayoutMethodOnFirm {
+    id              String @id @default(uuid())
+    firmId          String
+    paymentMethodId String
+
+    firm          Firm          @relation(fields: [firmId], references: [id])
+    paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+    createdAt DateTime @default(now())
+}
+
+model PaymentMethod {
+    id String @id @default(uuid())
+
+    title   String
+    logoUrl String
+
+    paymentFirms PaymentMethodOnFirm[]
+    payoutFirms  PayoutMethodOnFirm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Assets {
+    id String @id @default(uuid())
+
+    title String
+
+    assetsFirms AssetsOnFirm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Promo {
+    id String @id @default(uuid())
+
+    platforms Platform[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Country {
+    id String @id @default(uuid())
+
+    name      String
+    nameShort String
+    flagUrl   String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
