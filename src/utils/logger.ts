@@ -99,7 +99,7 @@ export const logger = {
     );
   },
 
-  info: (message: string, options?: LoggerOptions) => {
+  info: (message: string | object, options?: LoggerOptions) => {
     const time = chalk.hex("#8D929C")(getTimeStamp());
     const label = options?.type || "INFO";
     const spaceToAdd = LABEL_WIDTH - label.length;

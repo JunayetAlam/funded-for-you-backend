@@ -6,6 +6,7 @@ interface TokenPayload {
   name: string;
   email: string;
   role: UserRoleEnum;
+  tokenType: "ACCESS_TOKEN" | "REFRESH_TOKEN";
 }
 
 export const generateToken = (
@@ -30,6 +31,8 @@ export const parseExpiry = (expiry: string) => {
       return value * 60 * 60 * 1000; // hours
     case "d":
       return value * 24 * 60 * 60 * 1000; // days
+    case "s":
+      return value * 1000; // seconds
     default:
       throw new Error("Invalid JWT expiry format");
   }

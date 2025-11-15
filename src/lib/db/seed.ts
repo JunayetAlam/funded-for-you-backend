@@ -4,7 +4,7 @@ import { AuthType, UserRoleEnum } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 
 const SUPER_ADMIN_DATA = {
-  fullName: "Super Admin",
+  fullName: "Supe",
   email: "admin@gmail.com",
   password: "123456",
   phoneNumber: "01821558090",

@@ -30,10 +30,15 @@ const EnvSchema = z.object({
     .optional()
     .transform((val) => val === "true"),
 
-  BASE_URL_CLIENT_DEV: z.string().url(),
-  BASE_URL_SERVER_DEV: z.string().url(),
-  BASE_URL_CLIENT: z.string().url(),
-  BASE_URL_SERVER: z.string().url(),
+  BASE_URL_CLIENT_DEV: z.url(),
+  BASE_URL_SERVER_DEV: z.url(),
+  BASE_URL_CLIENT: z.url(),
+  BASE_URL_SERVER: z.url(),
+
+  DO_SPACE_ENDPOINT: z.string().min(1, "DO_SPACE_ENDPOINT is required"),
+  DO_SPACE_ACCESS_KEY: z.string().min(1, "DO_SPACE_ACCESS_KEY is required"),
+  DO_SPACE_SECRET_KEY: z.string().min(1, "DO_SPACE_SECRET_KEY is required"),
+  DO_SPACE_BUCKET: z.string().min(1, "DO_SPACE_BUCKET is required"),
 
   STRIPE_PUBLISHED_KEY: z.string().min(1, "STRIPE_PUBLISHED_KEY is required"),
   STRIPE_SECRET_KEY: z.string().min(1, "STRIPE_SECRET_KEY is required"),

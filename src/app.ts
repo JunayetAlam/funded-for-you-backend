@@ -12,8 +12,6 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { Application } from "express";
 import helmet from "helmet";
-import i18next from "i18next";
-import I18NexFsBackend from "i18next-fs-backend";
 import path from "path";
 
 const app: Application = express();
@@ -35,14 +33,6 @@ app.use(cookieParser());
 // Static folders
 app.use("/public", express.static(path.join(process.cwd(), "public")));
 app.use("/upload", express.static(path.join(process.cwd(), "upload")));
-
-i18next.use(I18NexFsBackend).init({
-  fallbackLng: "en",
-  preload: ["en", "fr"],
-  backend: {
-    loadPath: path.join(process.cwd(), "src/locales/{{lng}}/translation.json"),
-  },
-});
 
 // Webhooks (Stripe requires raw body)
 app.post(

@@ -8,27 +8,21 @@ import { sendEmail } from "@/lib/email";
 import { generateToken, parseExpiry } from "@/utils/generateToken";
 import { verifyToken } from "@/utils/jwt";
 import { reactComponentToHtml } from "@/utils/reactComponentToHtml";
-import {
-  AuthType,
-  ClientTypeEnum,
-  MagicLinkPurposeEnum,
-  UserRoleEnum,
-} from "@prisma/client";
+import { AuthType, MagicLinkPurposeEnum, UserRoleEnum } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
 import { addMinutes } from "date-fns";
 import httpStatus from "http-status";
 import { JwtPayload, SignOptions } from "jsonwebtoken";
+import z from "zod";
+import { AuthValidation } from "./auth.validation";
 
 const isDev = env.NODE_ENV === "development";
 
 // ------------------- SIGNUP -------------------
-const signup = async (payload: {
-  fullName: string;
-  email: string;
-  password: string;
-  isAgreeWithTerms: boolean;
-}) => {
+const signup = async (
+  payload: z.infer<typeof AuthValidation.signupValidationSchema>["body"]
+) => {
   // if (!payload.isAgreeWithTerms)
   //   throw new AppError(
   //     httpStatus.BAD_REQUEST,
@@ -87,11 +81,7 @@ const signup = async (payload: {
 };
 
 // ------------------- LOGIN -------------------
-const login = async (
-  email: string,
-  password: string,
-  clientType: ClientTypeEnum
-) => {
+const login = async (email: string, password: string) => {
   const user = await insecurePrisma.user.findUnique({ where: { email } });
 
   if (!user)
@@ -120,17 +110,32 @@ const login = async (
     );
 
   const accessToken = generateToken(
-    { id: user.id, name: user.fullName, email: user.email, role: user.role },
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "ACCESS_TOKEN",
+    },
     env.JWT_ACCESS_SECRET!,
     env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"]
   );
 
   const refreshToken = generateToken(
-    { id: user.id, name: user.fullName, email: user.email, role: user.role },
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "REFRESH_TOKEN",
+    },
     env.JWT_REFRESH_SECRET!,
     env.JWT_REFRESH_EXPIRES_IN as SignOptions["expiresIn"]
   );
 
+  const newAccessTokenExpiresAt = new Date(
+    Date.now() + parseExpiry(process.env.JWT_ACCESS_EXPIRES_IN!)
+  );
   const newExpiresAt = new Date(
     Date.now() + parseExpiry(process.env.JWT_REFRESH_EXPIRES_IN!)
   );
@@ -143,6 +148,14 @@ const login = async (
     },
   });
 
+  await prisma.accessTokens.create({
+    data: {
+      userId: user.id,
+      token: accessToken,
+      expiresAt: newAccessTokenExpiresAt,
+    },
+  });
+
   return {
     message: ResponseMessages.AUTH.LOGIN.SUCCESS,
     user: {
@@ -152,7 +165,86 @@ const login = async (
       role: user.role,
     },
     accessToken,
-    ...(clientType == "MOBILE" ? { refreshToken } : {}),
+    refreshToken,
+  };
+};
+
+// ------------------- LOGIN ADMIN -------------------
+const loginAdmin = async (email: string, password: string) => {
+  const user = await insecurePrisma.user.findUnique({
+    where: { email, role: UserRoleEnum.SUPER_ADMIN },
+  });
+
+  if (!user)
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      ResponseMessages.AUTH.LOGIN.INVALID_CREDENTIALS
+    );
+
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+  if (!isPasswordValid)
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      ResponseMessages.AUTH.LOGIN.INVALID_CREDENTIALS
+    );
+
+  const accessToken = generateToken(
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "ACCESS_TOKEN",
+    },
+    env.JWT_ACCESS_SECRET!,
+    env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"]
+  );
+
+  const refreshToken = generateToken(
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "REFRESH_TOKEN",
+    },
+    env.JWT_REFRESH_SECRET!,
+    env.JWT_REFRESH_EXPIRES_IN as SignOptions["expiresIn"]
+  );
+
+  const newAccessTokenExpiresAt = new Date(
+    Date.now() + parseExpiry(process.env.JWT_ACCESS_EXPIRES_IN!)
+  );
+  const newExpiresAt = new Date(
+    Date.now() + parseExpiry(process.env.JWT_REFRESH_EXPIRES_IN!)
+  );
+
+  await prisma.refreshToken.create({
+    data: {
+      token: refreshToken,
+      userId: user.id,
+      expiresAt: newExpiresAt,
+    },
+  });
+
+  await prisma.accessTokens.create({
+    data: {
+      userId: user.id,
+      token: accessToken,
+      expiresAt: newAccessTokenExpiresAt,
+    },
+  });
+
+  return {
+    message: ResponseMessages.AUTH.LOGIN.SUCCESS,
+    user: {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+    },
+    accessToken,
+    refreshToken,
   };
 };
 
@@ -198,13 +290,25 @@ const verifyEmail = async (token: string) => {
   });
 
   const accessToken = generateToken(
-    { id: user.id, name: user.fullName, email: user.email, role: user.role },
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "ACCESS_TOKEN",
+    },
     env.JWT_ACCESS_SECRET!,
     env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"]
   );
 
   const refreshToken = generateToken(
-    { id: user.id, name: user.fullName, email: user.email, role: user.role },
+    {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      role: user.role,
+      tokenType: "REFRESH_TOKEN",
+    },
     env.JWT_REFRESH_SECRET!,
     env.JWT_REFRESH_EXPIRES_IN as SignOptions["expiresIn"]
   );
@@ -234,7 +338,10 @@ const resendVerificationEmail = async (email: string) => {
 const forgotPassword = async (email: string) => {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user)
-    throw new AppError(httpStatus.NOT_FOUND, ResponseMessages.USER.NOT_FOUND);
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      ResponseMessages.USER.NOT_FOUND_WITH_EMAIL
+    );
   if (!user.isEmailVerified)
     throw new AppError(
       httpStatus.BAD_REQUEST,
@@ -291,14 +398,15 @@ const resetPassword = async (token: string, newPassword: string) => {
 };
 
 // ------------------- REFRESH ACCESS TOKEN -------------------
-const refreshAccessToken = async (
-  token: string,
-  clientType: ClientTypeEnum
-) => {
+const refreshAccessToken = async (token: string) => {
   if (!token)
     throw new AppError(httpStatus.UNAUTHORIZED, "Refresh token missing");
 
   const decoded = verifyToken(token, process.env.JWT_REFRESH_SECRET!);
+
+  if (decoded.tokenType !== "REFRESH_TOKEN") {
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid token type");
+  }
 
   // Find the refresh token in DB
   const storedToken = await prisma.refreshToken.findFirst({
@@ -332,6 +440,7 @@ const refreshAccessToken = async (
       email: decoded.email,
       role: decoded.role,
       name: decoded.fullName,
+      tokenType: "REFRESH_TOKEN",
     },
     env.JWT_REFRESH_SECRET,
     env.JWT_REFRESH_EXPIRES_IN as JwtPayload[""]
@@ -356,6 +465,7 @@ const refreshAccessToken = async (
       email: decoded.email,
       role: decoded.role,
       name: decoded.name,
+      tokenType: "ACCESS_TOKEN",
     },
     env.JWT_ACCESS_SECRET!,
     env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"]
@@ -363,7 +473,7 @@ const refreshAccessToken = async (
 
   return {
     accessToken: newAccessToken,
-    ...(clientType == "MOBILE" ? { refreshToken: newRefreshToken } : {}),
+    refreshToken: newRefreshToken,
   };
 };
 
@@ -449,6 +559,7 @@ const changePassword = async (
 export const AuthServices = {
   signup,
   login,
+  loginAdmin,
   verifyEmail,
   resendVerificationEmail,
   forgotPassword,

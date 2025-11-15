@@ -1,0 +1,1 @@
+// Define Assets interfaces here

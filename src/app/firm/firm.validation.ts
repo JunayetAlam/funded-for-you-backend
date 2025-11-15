@@ -1,0 +1,96 @@
+import z from "zod";
+
+// Helper for string arrays with validation
+const stringArray = (fieldName: string) =>
+  z.array(
+    z
+      .string(`${fieldName} cannot be empty`)
+      .min(1, `${fieldName} cannot be empty`)
+  );
+
+// Create Firm validation schema
+const createFirm = z.object({
+  body: z
+    .object({
+      title: z.string("Title is required").min(1, "Title cannot be empty"),
+      yearsInOperation: z
+        .number("Years in operation is required")
+        .int("Years in operation must be an integer")
+        .min(0, "Years in operation cannot be negative"),
+      dateEstablished: z.coerce.date().optional(),
+      ceo: z
+        .string("CEO name cannot be empty")
+        .min(1, "CEO name cannot be empty")
+        .optional(),
+      hidden: z.boolean().default(true).optional(),
+      assets: stringArray("Asset"),
+      brokers: stringArray("Broker"),
+      platforms: stringArray("Platform"),
+      paymentMethods: stringArray("Payment method"),
+      payoutMethods: stringArray("Payout method"),
+      restrictedCountries: stringArray("Restricted country"),
+      countries: stringArray("Country"),
+      typeOfInstruments: stringArray("Instrument type"),
+      commissions: stringArray("Commission"),
+      firmRules: stringArray("Firm rule"),
+      offers: stringArray("Offer"),
+    })
+    .strict(),
+});
+
+// Update Firm validation schema
+const updateFirm = z.object({
+  params: z.object({
+    firmId: z.string("Firm ID is required").min(1, "Firm ID cannot be empty"),
+  }),
+  body: z
+    .object({
+      title: z
+        .string("Title cannot be empty")
+        .min(1, "Title cannot be empty")
+        .optional(),
+      yearsInOperation: z
+        .number()
+        .int("Years in operation must be an integer")
+        .min(0, "Years in operation cannot be negative")
+        .optional(),
+      dateEstablished: z.coerce.date().optional(),
+      ceo: z
+        .string("CEO name cannot be empty")
+        .min(1, "CEO name cannot be empty")
+        .optional(),
+      hidden: z.boolean().optional(),
+      assets: stringArray("Asset").optional(),
+      brokers: stringArray("Broker").optional(),
+      platforms: stringArray("Platform").optional(),
+      paymentMethods: stringArray("Payment method").optional(),
+      payoutMethods: stringArray("Payout method").optional(),
+      restrictedCountries: stringArray("Restricted country").optional(),
+      countries: stringArray("Country").optional(),
+      typeOfInstruments: stringArray("Instrument type").optional(),
+      commissions: stringArray("Commission").optional(),
+      firmRules: stringArray("Firm rule").optional(),
+      offers: stringArray("Offer").optional(),
+    })
+    .strict(),
+});
+
+// Delete Firm validation schema
+const deleteFirm = z.object({
+  body: z
+    .object({
+      id: z.string(),
+    })
+    .strict(),
+});
+
+export const FirmValidation = {
+  createFirm,
+  updateFirm,
+  deleteFirm,
+};
+
+// TypeScript types
+export type CreateFirm = z.infer<typeof createFirm>;
+export type UpdateFirm = z.infer<typeof updateFirm>;
+export type DeleteFirm = z.infer<typeof deleteFirm>;

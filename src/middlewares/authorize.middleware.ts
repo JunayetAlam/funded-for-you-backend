@@ -1,10 +1,12 @@
-import { insecurePrisma } from "@/db";
+import { insecurePrisma, prisma } from "@/db";
 import { env } from "@/env";
 import AppError from "@/helpers/errors/AppError";
+import { generateToken, parseExpiry } from "@/utils/generateToken";
 import { verifyToken } from "@/utils/jwt";
-import { UserRoleEnum } from "@prisma/client";
+import { ClientTypeEnum, UserRoleEnum } from "@prisma/client";
 import { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
+import { SignOptions } from "jsonwebtoken";
 
 type RoleOrLoggedIn = UserRoleEnum | "LOGGED_IN";
 
@@ -14,28 +16,167 @@ interface AuthOptions {
 
 const authorize =
   (role?: RoleOrLoggedIn, options: AuthOptions = {}) =>
-  async (req: Request, _res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization;
+      const clientType =
+        (req.headers["x-client-type"] as ClientTypeEnum) || "WEB";
 
-      if (!token) {
+      // Get tokens
+      const accessToken =
+        clientType === "MOBILE"
+          ? req.headers.authorization
+          : req.cookies.accessToken;
+
+      const refreshToken =
+        clientType === "MOBILE"
+          ? (req.headers["x-refresh-token"] as string)
+          : req.cookies.refreshToken;
+
+      if (!accessToken) {
         if (options.optional) return next();
-        throw new AppError(httpStatus.UNAUTHORIZED, "You are not authorized!");
+        throw new AppError(httpStatus.UNAUTHORIZED, "You are not authorized!", {
+          accessTokenExpired: true,
+        });
       }
 
-      let verifyUserToken;
+      let decodedAccessToken;
       try {
-        verifyUserToken = verifyToken(token, env.JWT_ACCESS_SECRET);
+        decodedAccessToken = verifyToken(accessToken, env.JWT_ACCESS_SECRET);
+
+        if (decodedAccessToken.tokenType !== "ACCESS_TOKEN") {
+          throw new Error("Not an access token");
+        }
       } catch {
-        if (options.optional) return next();
-        throw new AppError(
-          httpStatus.UNAUTHORIZED,
-          "Invalid or expired token!"
+        // Try to refresh token if refresh token exists
+        if (!refreshToken) {
+          if (options.optional) return next();
+          throw new AppError(httpStatus.UNAUTHORIZED, "Access token expired", {
+            accessTokenExpired: true,
+          });
+        }
+
+        const dbRefreshToken = await prisma.refreshToken.findFirst({
+          where: {
+            token: refreshToken,
+          },
+        });
+
+        console.log({ dbRefreshToken });
+
+        if (
+          !dbRefreshToken ||
+          dbRefreshToken.expiresAt < new Date() ||
+          dbRefreshToken.revoked
+        ) {
+          throw new AppError(httpStatus.UNAUTHORIZED, "Refresh token expired", {
+            signOut: true,
+            accessTokenExpired: true,
+            refreshTokenExpired: true,
+          });
+        }
+
+        const decodedRefreshToken = verifyToken(
+          refreshToken,
+          env.JWT_REFRESH_SECRET
         );
+
+        if (decodedRefreshToken.tokenType !== "REFRESH_TOKEN") {
+          throw new AppError(httpStatus.UNAUTHORIZED, "Invalid token type");
+        }
+
+        const user = await prisma.user.findUnique({
+          where: { id: decodedRefreshToken.id },
+        });
+
+        if (!user) {
+          throw new AppError(
+            httpStatus.UNAUTHORIZED,
+            "You are not authorized!",
+            {
+              signOut: true,
+              accessTokenExpired: true,
+              refreshTokenExpired: true,
+            }
+          );
+        }
+
+        // Generate new tokens
+        const newAccessToken = generateToken(
+          {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            name: user.fullName,
+            tokenType: "ACCESS_TOKEN",
+          },
+          env.JWT_ACCESS_SECRET,
+          env.JWT_ACCESS_EXPIRES_IN as SignOptions["expiresIn"]
+        );
+
+        const newRefreshToken = generateToken(
+          {
+            id: user.id,
+            email: user.email,
+            role: user.role,
+            name: user.fullName,
+            tokenType: "REFRESH_TOKEN",
+          },
+          env.JWT_REFRESH_SECRET,
+          env.JWT_REFRESH_EXPIRES_IN as SignOptions["expiresIn"]
+        );
+
+        const newAccessTokenExpiresAt = new Date(
+          Date.now() + parseExpiry(process.env.JWT_ACCESS_EXPIRES_IN!)
+        );
+
+        const newRefreshExpiresAt = new Date(
+          Date.now() + parseExpiry(process.env.JWT_REFRESH_EXPIRES_IN!)
+        );
+
+        await prisma.refreshToken.update({
+          where: { id: dbRefreshToken.id },
+          data: { revoked: true },
+        });
+
+        await prisma.refreshToken.create({
+          data: {
+            userId: user.id,
+            token: newRefreshToken,
+            expiresAt: newRefreshExpiresAt,
+          },
+        });
+
+        await prisma.accessTokens.create({
+          data: {
+            userId: user.id,
+            token: newAccessToken,
+            expiresAt: newAccessTokenExpiresAt,
+          },
+        });
+
+        res.cookie("accessToken", newAccessToken, {
+          httpOnly: true,
+          secure: env.NODE_ENV === "production",
+          sameSite: "lax",
+        });
+
+        res.cookie("refreshToken", newRefreshToken, {
+          httpOnly: true,
+          secure: env.NODE_ENV === "production",
+          sameSite: "lax",
+        });
+
+        req.user = {
+          ...decodedRefreshToken,
+          role: user.role,
+          profile: user.profile,
+        };
+        return next();
       }
 
+      // Fetch user from DB
       const user = await insecurePrisma.user.findUnique({
-        where: { id: verifyUserToken.id },
+        where: { id: decodedAccessToken.id },
       });
 
       if (!user) {
@@ -48,18 +189,17 @@ const authorize =
       }
 
       if (user.status === "BLOCKED") {
-        throw new AppError(httpStatus.UNAUTHORIZED, "You are Blocked!");
+        throw new AppError(httpStatus.UNAUTHORIZED, "You are blocked!");
       }
 
       req.user = {
-        ...verifyUserToken,
-        profile: user.profile,
+        ...decodedAccessToken,
         role: user.role,
+        profile: user.profile,
       };
 
-      // Role-based check
-
-      if (req.user.role !== role) {
+      // Role check
+      if (role && role !== "LOGGED_IN" && req.user.role !== role) {
         throw new AppError(
           httpStatus.FORBIDDEN,
           "You are not allowed to do this action!"

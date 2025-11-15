@@ -58,6 +58,7 @@ export const ResponseMessages = {
 
   USER: {
     NOT_FOUND: "User not found.",
+    NOT_FOUND_WITH_EMAIL: "User not found with the provided email.",
     CREATED: "User has been created successfully.",
     UPDATED: "User information has been updated successfully.",
     DELETED: "User has been deleted successfully.",

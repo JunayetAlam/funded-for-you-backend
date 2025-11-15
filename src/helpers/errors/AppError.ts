@@ -2,6 +2,14 @@
  * Custom application error class for consistent error handling.
  * Extends the native JavaScript Error object.
  */
+
+type Data = {
+  accessTokenExpired?: boolean;
+  refreshTokenExpired?: boolean;
+  signOut?: boolean;
+  [key: string]: any;
+};
+
 class AppError extends Error {
   /** HTTP status code associated with the error */
   public readonly statusCode: number;
@@ -18,7 +26,7 @@ class AppError extends Error {
   constructor(
     statusCode: number,
     message: string,
-    data: Record<string, any> = {},
+    data: Data = {},
     stack = ""
   ) {
     super(message);

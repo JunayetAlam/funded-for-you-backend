@@ -32,9 +32,6 @@ const sendResponse = <T extends Record<string, any>>(
 
   // If data has message/meta, overwrite top-level ones
   const message = data?.message ?? response.message;
-  const meta =
-    response?.data?.data?.meta ?? response?.data?.meta ?? response?.meta;
-  const nestedData = data?.data ?? response?.data?.data;
 
   const jsonResponse: Record<string, any> = {
     statusCode,
@@ -43,14 +40,15 @@ const sendResponse = <T extends Record<string, any>>(
     data,
   };
 
-  if (meta) {
-    jsonResponse.meta = meta;
-    jsonResponse.data.meta = undefined;
+  if (response.data?.meta) {
+    jsonResponse.meta = response.data.meta;
+    delete response.data.meta;
   }
-  if (nestedData) {
-    jsonResponse.data.data = undefined;
-    jsonResponse.data = nestedData;
+
+  if (response.data?.message) {
+    delete response.data.message;
   }
+
   if (message) jsonResponse.message = message;
 
   return res.status(statusCode).json(jsonResponse);

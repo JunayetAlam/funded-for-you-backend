@@ -21,6 +21,13 @@ router.post(
 );
 
 router.post(
+  "/login-admin",
+  requestsLimiter(60, 50),
+  validateRequest(AuthValidation.loginValidationSchema),
+  AuthController.loginAdmin
+);
+
+router.post(
   "/verify-email",
   validateRequest(AuthValidation.verifyEmailValidationSchema),
   AuthController.verifyEmail

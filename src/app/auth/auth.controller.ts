@@ -26,21 +26,63 @@ const login = catchAsync(async (req, res) => {
   const clientType = ((req.headers["x-client-type"] as string) ||
     "WEB") as ClientTypeEnum;
 
-  const result = await AuthServices.login(email, password, clientType);
+  console.log({ clientType });
 
-  if (result.refreshToken) {
-    res.cookie("refreshToken", result.refreshToken, {
-      httpOnly: true, // cannot be accessed via JS
-      secure: !isDev, // true in production with HTTPS
-      sameSite: "lax", // prevent CSRF
-      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-    });
-  }
+  const result = await AuthServices.login(email, password);
+
+  res.cookie("refreshToken", result.refreshToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "strict", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+  });
+
+  res.cookie("accessToken", result.accessToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "lax", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+  });
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "User logged in successfully",
-    data: result,
+    data: {
+      ...(clientType === "MOBILE" ? result : {}),
+    },
+  });
+});
+
+// ---------------- LOGIN ADMIN ----------------
+const loginAdmin = catchAsync(async (req, res) => {
+  const { email, password } = req.body;
+  const clientType = ((req.headers["x-client-type"] as string) ||
+    "WEB") as ClientTypeEnum;
+
+  console.log({ clientType });
+
+  const result = await AuthServices.loginAdmin(email, password);
+
+  res.cookie("refreshToken", result.refreshToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "strict", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+  });
+
+  res.cookie("accessToken", result.accessToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "lax", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "User logged in successfully",
+    data: {
+      ...(clientType === "MOBILE" ? result : {}),
+    },
   });
 });
 
@@ -101,27 +143,33 @@ const refreshAccessToken = catchAsync(async (req, res) => {
     clientType === "WEB" ? req.cookies.refreshToken : req.body.refreshToken;
 
   if (!refreshToken) {
-    throw new AppError(httpStatus.NOT_ACCEPTABLE, "Refresh token not found");
-  }
-
-  const result = await AuthServices.refreshAccessToken(
-    refreshToken,
-    clientType
-  );
-
-  if (result.refreshToken) {
-    res.cookie("refreshToken", result.refreshToken, {
-      httpOnly: true, // cannot be accessed via JS
-      secure: !isDev, // true in production with HTTPS
-      sameSite: "lax", // prevent CSRF
-      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    throw new AppError(httpStatus.NOT_ACCEPTABLE, "Refresh token not found", {
+      signOutUser: true,
     });
   }
+
+  const result = await AuthServices.refreshAccessToken(refreshToken);
+
+  res.cookie("refreshToken", result.refreshToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "lax", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+  });
+
+  res.cookie("accessToken", result.accessToken, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: !isDev, // true in production with HTTPS
+    sameSite: "lax", // prevent CSRF
+    maxAge: parseExpiry(env.JWT_ACCESS_EXPIRES_IN!), // set expiry dynamically
+  });
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "Refresh token generated successfully",
-    data: result,
+    data: {
+      ...(clientType === "MOBILE" ? result : {}),
+    },
   });
 });
 
@@ -139,6 +187,7 @@ const changePassword = catchAsync(async (req, res) => {
 export const AuthController = {
   signup,
   login,
+  loginAdmin,
   verifyEmail,
   resendVerificationEmail,
   forgotPassword,

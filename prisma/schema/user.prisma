@@ -20,13 +20,27 @@ model User {
   updatedAt                     DateTime    @updatedAt
   magicLinks                    MagicLink[]
 
-  notifications NotificationUser[]
-  payments      Payment[]
-  otps          UserOTP[]          @relation("UserToUserOTPs")
-  authType      AuthType
-  refreshTokens RefreshToken[]
+  notifications     NotificationUser[]
+  payments          Payment[]
+  otps              UserOTP[]          @relation("UserToUserOTPs")
+  authType          AuthType
+  refreshTokens     RefreshToken[]
+  contactUsRequests ContactUs[]
+  accessTokens      AccessTokens[]
 
   @@map("users")
+}
+
+model UserDevices {
+  id              String   @id @default(ulid())
+  userId          String
+  deviceSessionId String   @unique
+  userAgent       String   @default("")
+  deviceName      String?  @default("")
+  ip              String?  @default("")
+  location        String?  @default("")
+  createdAt       DateTime @default(now())
+  lastActive      DateTime @updatedAt
 }
 
 model UserOTP {
@@ -58,6 +72,17 @@ model MagicLink {
 }
 
 model RefreshToken {
+  id         String         @id @default(cuid())
+  token      String         @unique
+  userId     String
+  expiresAt  DateTime
+  revoked    Boolean        @default(false)
+  createdAt  DateTime       @default(now())
+  user       User           @relation(fields: [userId], references: [id])
+  clientType ClientTypeEnum @default(MOBILE)
+}
+
+model AccessTokens {
   id         String         @id @default(cuid())
   token      String         @unique
   userId     String

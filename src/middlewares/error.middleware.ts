@@ -126,7 +126,7 @@ const errorMiddleware = (
   });
 
   // Log detailed error info
-  logger.info(JSON.stringify(errorDetails), { type: "Error" });
+  console.log(errorDetails);
 };
 
 export default errorMiddleware;

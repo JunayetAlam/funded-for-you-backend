@@ -1,0 +1,1 @@
+// Define FirmRule interfaces here

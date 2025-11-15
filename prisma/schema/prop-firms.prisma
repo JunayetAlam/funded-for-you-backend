@@ -2,45 +2,36 @@ model Firm {
     id   String @id @default(uuid())
     slug String @unique
 
+    affiliateLink String
+
     title   String
     logoUrl String
 
     yearsInOperation Float
+    dateEstablished  DateTime?
+    ceo              String    @default("")
 
-    isDeleted Boolean @default(false)
-    hidden    Boolean @default(false)
+    hidden    Boolean   @default(false)
+    isDeleted Boolean   @default(false)
+    deletedAt DateTime?
 
-    assets         AssetsOnFirm[]
-    brokers        BrokerOnFirm[]
-    platforms      PlatformOnFirm[]
-    paymentMethods PaymentMethodOnFirm[]
-    payoutMethods  PayoutMethodOnFirm[]
+    assets              Asset[]
+    brokers             Broker[]
+    platforms           Platform[]
+    paymentMethods      PaymentMethod[]  @relation("PaymentsOnFirm")
+    payoutMethods       PaymentMethod[]  @relation("PayoutsOnFirm")
+    restrictedCountries Country[]        @relation("RestrictedCountries")
+    countries           Country[]        @relation("Countries")
+    typeOfInstruments   InstrumentType[]
+    commissions         Commission[]
+    firmRules           FirmRule[]
+    offers              Offer[]
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
+    createdAt     DateTime        @default(now())
+    updatedAt     DateTime        @updatedAt
+    announcements Announcements[]
 
-// Many-to-many between Firm and Broker
-model BrokerOnFirm {
-    id       String @id @default(uuid())
-    firmId   String
-    brokerId String
-
-    firm   Firm   @relation(fields: [firmId], references: [id])
-    broker Broker @relation(fields: [brokerId], references: [id])
-
-    createdAt DateTime @default(now())
-}
-
-model AssetsOnFirm {
-    id       String @id @default(uuid())
-    firmId   String
-    brokerId String
-
-    firm   Firm   @relation(fields: [firmId], references: [id])
-    assets Assets @relation(fields: [brokerId], references: [id])
-
-    createdAt DateTime @default(now())
+    @@index([title])
 }
 
 model Broker {
@@ -49,62 +40,22 @@ model Broker {
     title   String
     logoUrl String
 
-    firms BrokerOnFirm[]
+    firms Firm[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
-}
-
-// Many-to-many between Firm and Platform
-model PlatformOnFirm {
-    id         String @id @default(uuid())
-    firmId     String
-    platformId String
-
-    firm     Firm     @relation(fields: [firmId], references: [id])
-    platform Platform @relation(fields: [platformId], references: [id])
-
-    createdAt DateTime @default(now())
 }
 
 model Platform {
     id String @id @default(uuid())
 
-    title         String
-    imageUrl      String
-    maxAllocation Float
+    title   String
+    logoUrl String
 
-    promoId String
-    promo   Promo  @relation(fields: [promoId], references: [id])
-
-    firms PlatformOnFirm[]
+    firms Firm[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
-}
-
-// Many-to-many between Firm and PaymentMethod (for payment)
-model PaymentMethodOnFirm {
-    id              String @id @default(uuid())
-    firmId          String
-    paymentMethodId String
-
-    firm          Firm          @relation(fields: [firmId], references: [id])
-    paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
-
-    createdAt DateTime @default(now())
-}
-
-// Many-to-many between Firm and PaymentMethod (for payout)
-model PayoutMethodOnFirm {
-    id              String @id @default(uuid())
-    firmId          String
-    paymentMethodId String
-
-    firm          Firm          @relation(fields: [firmId], references: [id])
-    paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
-
-    createdAt DateTime @default(now())
 }
 
 model PaymentMethod {
@@ -113,28 +64,19 @@ model PaymentMethod {
     title   String
     logoUrl String
 
-    paymentFirms PaymentMethodOnFirm[]
-    payoutFirms  PayoutMethodOnFirm[]
+    paymentsOnFirm Firm[] @relation("PaymentsOnFirm")
+    payoutsOnFirm  Firm[] @relation("PayoutsOnFirm")
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 }
 
-model Assets {
+model Asset {
     id String @id @default(uuid())
 
     title String
 
-    assetsFirms AssetsOnFirm[]
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
-
-model Promo {
-    id String @id @default(uuid())
-
-    platforms Platform[]
+    firms Firm[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -143,9 +85,82 @@ model Promo {
 model Country {
     id String @id @default(uuid())
 
-    name      String
-    nameShort String
+    name      String @unique
+    nameShort String @unique
     flagUrl   String
+
+    firms Firm[] @relation("Countries")
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    restrictedCountries Firm[] @relation("RestrictedCountries")
+
+    @@unique([name, nameShort])
+}
+
+model InstrumentType {
+    id String @id @default(uuid())
+
+    name String
+
+    firms Firm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Commission {
+    id String @id @default(uuid())
+
+    name        String
+    description String
+
+    firms Firm[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model FirmRule {
+    id String @id @default(uuid())
+
+    firmId String
+    firm   Firm   @relation(fields: [firmId], references: [id], onDelete: Cascade)
+
+    title       String
+    description String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Announcements {
+    id String @id @default(uuid())
+
+    title        String
+    description  String
+    thumbnailUrl String
+    redirectUrl  String   @default("")
+    date         DateTime
+
+    firmId String
+    firm   Firm   @relation(fields: [firmId], references: [id])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Offer {
+    id String @id @default(uuid())
+
+    code        String
+    description String
+    //   TODO: Discounts
+
+    endDate DateTime?
+    firmId  String
+    firm    Firm      @relation(fields: [firmId], references: [id])
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
