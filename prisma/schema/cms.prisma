@@ -7,6 +7,8 @@ model ContactUs {
     email       String
     message     String
 
+    status ContactUsStatusEnum @default(PENDING)
+
     userId String?
     user   User?   @relation(fields: [userId], references: [id])
 
@@ -27,11 +29,18 @@ model FAQ {
 model NewsLetter {
     id String @id @default(uuid())
 
-    email        String
+    email        String  @unique
     isSubscribed Boolean @default(true)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+}
+
+enum ContactUsStatusEnum {
+    PENDING
+    IN_PROGRESS
+    RESOLVED
+    CLOSED
 }
 
 enum ContactUsType {

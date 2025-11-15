@@ -79,7 +79,7 @@ function formatZodMessage(field: string | number, rawMessage: string): string {
       const keys = keyMatch[1].replace(/'/g, "").trim();
 
       // If the field is 'Body', 'Query', or 'Params', tailor the message
-      if (["Body", "Query", "Params"].includes(readableField)) {
+      if (["body", "query", "params"].includes(readableField)) {
         return `Extra field(s) (${keys}) found in the ${readableField} that are not allowed.`;
       }
       return `The extra field(s) (${keys}) are not allowed.`;

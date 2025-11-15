@@ -42,9 +42,9 @@ app.post(
 );
 
 // API routes
+app.use(attachUser);
 app.use(i18nextMiddleware);
 app.use(requestLogger);
-app.use(attachUser);
 
 app.get("/", rootMiddleware);
 

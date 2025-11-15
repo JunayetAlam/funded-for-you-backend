@@ -2,8 +2,13 @@ import express, { Application, Router } from "express";
 import { AssetRoutes } from "./app/assets/assets.route";
 import { AuthRoutes } from "./app/auth/auth.route";
 import { BrokerRoutes } from "./app/broker/broker.route";
+import { ContactUsRoutes } from "./app/contact-us/contact-us.route";
+import { FAQRoutes } from "./app/faq/faq.route";
+import { InstrumentRoutes } from "./app/instrument/instrument.route";
+import { NewsLetterRoutes } from "./app/news-letter/news-letter.route";
 import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
+import { UsersRoutes } from "./app/users/users.route";
 
 const router: Router = express.Router();
 
@@ -31,6 +36,31 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/payment-methods",
     route: PaymentMethodRoutes,
+  },
+
+  {
+    path: "/instruments",
+    route: InstrumentRoutes,
+  },
+
+  {
+    path: "/contact-us",
+    route: ContactUsRoutes,
+  },
+
+  {
+    path: "/faqs",
+    route: FAQRoutes,
+  },
+
+  {
+    path: "/news-letter",
+    route: NewsLetterRoutes,
+  },
+
+  {
+    path: "/users",
+    route: UsersRoutes,
   },
 ];
 

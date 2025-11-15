@@ -7,12 +7,13 @@ import {
   deleteFromCloudStorage,
   uploadToCloudStorage,
 } from "@/lib/uploadFileToStorage";
+import { QueryT } from "@/types/index.types";
 import {
   CreatePlatformInput,
   UpdatePlatformInput,
 } from "./platform.validation";
 
-export const getAllPlatform = async (query: any) => {
+export const getAllPlatform = async (query: QueryT) => {
   const platformQuery = new QueryBuilder(prisma.platform, query);
 
   const { data, meta } = await platformQuery

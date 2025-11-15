@@ -27,3 +27,7 @@ export interface SearchParams {
   q?: string;
   [key: string]: any;
 }
+
+export type QueryT = {
+  [key: string]: any;
+};

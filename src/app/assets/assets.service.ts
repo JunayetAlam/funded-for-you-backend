@@ -3,9 +3,10 @@ import AppError from "@/helpers/errors/AppError";
 import httpStatus from "http-status";
 
 import QueryBuilder from "@/helpers/prisma/query-builder";
+import { QueryT } from "@/types/index.types";
 import { CreateAssetInput, UpdateAssetInput } from "./assets.validation";
 
-export const getAllAssets = async (query: any) => {
+export const getAllAssets = async (query: QueryT) => {
   const assetQuery = new QueryBuilder(prisma.asset, query);
 
   const { data, meta } = await assetQuery

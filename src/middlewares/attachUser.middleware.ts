@@ -7,7 +7,13 @@ import httpStatus from "http-status";
 
 const attachUser = async (req: Request, _res: Response, next: NextFunction) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1]; // support Bearer
+    const deviceType = req.headers["x-device-type"] || "WEB";
+
+    const token =
+      deviceType == "MOBILE"
+        ? req.headers.authorization?.split(" ")[1]
+        : req.cookies.accessToken;
+
     if (!token) return next();
 
     let decoded;

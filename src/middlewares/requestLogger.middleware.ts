@@ -25,9 +25,9 @@ export const requestLogger = (
   if (req.body && Object.keys(req.body).length > 0)
     requestDetails.Body = req.body;
   if (req.query && Object.keys(req.query).length > 0)
-    requestDetails.Query = req.query;
+    requestDetails.query = req.query;
   if (req.params && Object.keys(req.params).length > 0)
-    requestDetails.Params = req.params;
+    requestDetails.params = req.params;
 
   console.log("");
   // Log request and combined details

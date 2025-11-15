@@ -7,9 +7,10 @@ import {
   deleteFromCloudStorage,
   uploadToCloudStorage,
 } from "@/lib/uploadFileToStorage";
+import { QueryT } from "@/types/index.types";
 import { CreateBrokerInput, UpdateBrokerInput } from "./broker.validation";
 
-export const getAllBroker = async (query: any) => {
+export const getAllBroker = async (query: QueryT) => {
   const brokerQuery = new QueryBuilder(prisma.broker, query);
 
   const { data, meta } = await brokerQuery

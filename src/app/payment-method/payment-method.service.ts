@@ -7,12 +7,13 @@ import {
   deleteFromCloudStorage,
   uploadToCloudStorage,
 } from "@/lib/uploadFileToStorage";
+import { QueryT } from "@/types/index.types";
 import {
   CreatePaymentMethodInput,
   UpdatePaymentMethodInput,
 } from "./payment-method.validation";
 
-export const getAllPaymentMethod = async (query: any) => {
+export const getAllPaymentMethod = async (query: QueryT) => {
   const paymentMethodQuery = new QueryBuilder(prisma.paymentMethod, query);
 
   const { data, meta } = await paymentMethodQuery
