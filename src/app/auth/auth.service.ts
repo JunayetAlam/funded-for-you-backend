@@ -492,8 +492,8 @@ const sendMagicLink = async (email: string, purpose: MagicLinkPurposeEnum) => {
 
   const link =
     purpose === MagicLinkPurposeEnum.EMAIL_VERIFICATION
-      ? `${env.FRONTEND_URL}/verify-email?token=${token}`
-      : `${env.FRONTEND_URL}/reset-password?token=${token}`;
+      ? `${env.FRONTEND_URL}/auth/verify-email?token=${token}`
+      : `${env.FRONTEND_URL}/auth/reset-password?token=${token}`;
 
   const subject =
     purpose === MagicLinkPurposeEnum.EMAIL_VERIFICATION

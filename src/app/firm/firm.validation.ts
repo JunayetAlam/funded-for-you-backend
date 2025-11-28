@@ -22,8 +22,7 @@ const createFirm = z.object({
         .string("CEO name cannot be empty")
         .min(1, "CEO name cannot be empty")
         .optional(),
-      hidden: z.boolean().default(true).optional(),
-      assets: stringArray("Asset"),
+      hidden: z.boolean().optional(),
       brokers: stringArray("Broker"),
       platforms: stringArray("Platform"),
       paymentMethods: stringArray("Payment method"),
