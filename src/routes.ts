@@ -1,11 +1,9 @@
 import express, { Application, Router } from "express";
-import { AssetRoutes } from "./app/assets/assets.route";
 import { AuthRoutes } from "./app/auth/auth.route";
 import { BrokerRoutes } from "./app/broker/broker.route";
 import { ContactUsRoutes } from "./app/contact-us/contact-us.route";
 import { FAQRoutes } from "./app/faq/faq.route";
 import { FirmRoutes } from "./app/firm/firm.route";
-import { InstrumentRoutes } from "./app/instrument/instrument.route";
 import { NewsLetterRoutes } from "./app/news-letter/news-letter.route";
 import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
@@ -25,11 +23,6 @@ const moduleRoutes: ModuleRoute[] = [
   },
 
   {
-    path: "/assets",
-    route: AssetRoutes,
-  },
-
-  {
     path: "/platforms",
     route: PlatformRoutes,
   },
@@ -37,11 +30,6 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/payment-methods",
     route: PaymentMethodRoutes,
-  },
-
-  {
-    path: "/instruments",
-    route: InstrumentRoutes,
   },
 
   {

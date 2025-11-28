@@ -24,6 +24,7 @@ model Firm {
     commissions         Commission[]
     firmRules           FirmRule[]
     offers              Offer[]
+    leverages           Leverage[]
 
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt
@@ -128,6 +129,8 @@ model Leverage {
     id String @id @default(uuid())
 
     assets String
+    firm   Firm?   @relation(fields: [firmId], references: [id])
+    firmId String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

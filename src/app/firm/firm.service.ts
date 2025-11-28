@@ -27,97 +27,72 @@ const getAllFirms = async (query: FirmParams) => {
       offers: true,
       brokers: true,
       platforms: true,
-      assets: true,
       paymentMethods: true,
       payoutMethods: true,
       typeOfInstruments: true,
       countries: true,
+      leverages: true,
     })
     .paginate()
     .execute();
 
-  return { data, meta };
+  const formattedData = data.map((firm: any) => ({
+    ...firm,
+    assets: firm.leverages.map((lev: any) => lev.assets),
+  }));
+
+  return { data: formattedData, meta };
 };
 
 const createFirm = async (
   payload: CreateFirm["body"] & { logoUrl?: string },
   logoFile: Express.Multer.File
 ) => {
-  // UPLOAD LOGO FILE TO CLOUD STORAGE
   payload.logoUrl = await uploadToCloudStorage(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
 
-  await prisma.firm.create({
+  const firm = await prisma.firm.create({
     data: {
-      title: payload.title,
-      yearsInOperation: payload.yearsInOperation,
-      dateEstablished: payload.dateEstablished,
-      ceo: payload.ceo,
-      hidden: payload.hidden,
-      assets: {
-        connect: [...payload.assets.map((assetId) => ({ id: assetId }))],
-      },
+      ...payload,
       brokers: {
-        connect: [...payload.brokers.map((brokerId) => ({ id: brokerId }))],
+        connect: payload.brokers.map((brokerId) => ({ id: brokerId })),
       },
       platforms: {
-        connect: [
-          ...payload.platforms.map((platformId) => ({ id: platformId })),
-        ],
+        connect: payload.platforms.map((platformId) => ({ id: platformId })),
       },
       paymentMethods: {
-        connect: [...payload.paymentMethods.map((pmId) => ({ id: pmId }))],
+        connect: payload.paymentMethods.map((pmId) => ({ id: pmId })),
       },
       payoutMethods: {
-        connect: [
-          ...payload.payoutMethods.map((payoutMethodId) => ({
-            id: payoutMethodId,
-          })),
-        ],
-      },
-      restrictedCountries: {
-        connect: [
-          ...payload.restrictedCountries.map((countryId) => ({
-            id: countryId,
-          })),
-        ],
-      },
-      countries: {
-        connect: [...payload.countries.map((countryId) => ({ id: countryId }))],
-      },
-      typeOfInstruments: {
-        connect: [
-          ...payload.typeOfInstruments.map((instrumentId) => ({
-            id: instrumentId,
-          })),
-        ],
+        connect: payload.payoutMethods.map((pmId) => ({ id: pmId })),
       },
       commissions: {
-        connect: [
-          ...payload.commissions.map((commissionId) => ({ id: commissionId })),
-        ],
+        connect: payload.commissions.map((commissionId) => ({
+          id: commissionId,
+        })),
       },
       firmRules: {
-        connect: [...payload.firmRules.map((ruleId) => ({ id: ruleId }))],
+        connect: payload.firmRules.map((ruleId) => ({ id: ruleId })),
       },
       offers: {
-        connect: [...payload.offers.map((offerId) => ({ id: offerId }))],
+        connect: [],
       },
-      logoUrl: payload.logoUrl,
-      affiliateLink: payload.affiliateLink,
+      logoUrl: payload.logoUrl || "",
       slug,
+      affiliateLink: payload.affiliateLink || "",
     },
   });
+
+  return firm;
 };
 
 const updatePropFirm = async (
   firmId: string,
   payload: UpdateFirm["body"] & { logoUrl?: string; slug?: string },
-  logoFile: Express.Multer.File | undefined
+  logoFile?: Express.Multer.File
 ) => {
   const existedFirm = await prisma.firm.findUnique({ where: { id: firmId } });
-
   if (!existedFirm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
 
   // Upload new logo if provided
@@ -132,53 +107,70 @@ const updatePropFirm = async (
     payload.slug = await generatePropFirmSlug(payload.title);
   }
 
-  // Define all many-to-many fields that need set + connect
-  const manyToManyFields: Record<string, string[] | undefined> = {
-    assets: payload.assets,
-    brokers: payload.brokers,
-    platforms: payload.platforms,
-    paymentMethods: payload.paymentMethods,
-    payoutMethods: payload.payoutMethods,
+  // Build update data
+  const data: any = {
+    title: payload.title,
+    yearsInOperation: payload.yearsInOperation,
+    dateEstablished: payload.dateEstablished,
+    ceo: payload.ceo,
+    hidden: payload.hidden,
+    logoUrl: payload.logoUrl,
+    affiliateLink: payload.affiliateLink,
+    slug: payload.slug,
     restrictedCountries: payload.restrictedCountries,
     countries: payload.countries,
     typeOfInstruments: payload.typeOfInstruments,
-    commissions: payload.commissions,
-    firmRules: payload.firmRules,
-    offers: payload.offers,
   };
 
-  // Build Prisma relational update object dynamically
-  const relationalData: Record<string, any> = {};
-  for (const [field, ids] of Object.entries(manyToManyFields)) {
-    if (ids) {
-      relationalData[field] = {
-        set: [], // disconnect all existing
-        connect: ids.map((id) => ({ id })),
-      };
-    }
-  }
+  // Relational fields
+  if (payload.brokers)
+    data.brokers = { set: [], connect: payload.brokers.map((id) => ({ id })) };
 
-  // Build scalar update object dynamically (only update if value exists)
-  const scalarFields: Record<string, any> = {};
-  if (payload.title) scalarFields.title = payload.title;
-  if (payload.yearsInOperation !== undefined)
-    scalarFields.yearsInOperation = payload.yearsInOperation;
-  if (payload.dateEstablished)
-    scalarFields.dateEstablished = payload.dateEstablished;
-  if (payload.ceo !== undefined) scalarFields.ceo = payload.ceo;
-  if (payload.hidden !== undefined) scalarFields.hidden = payload.hidden;
-  if (payload.logoUrl) scalarFields.logoUrl = payload.logoUrl;
-  if (payload.affiliateLink) scalarFields.affiliateLink = payload.affiliateLink;
-  if (payload.slug) scalarFields.slug = payload.slug;
+  if (payload.platforms)
+    data.platforms = {
+      set: [],
+      connect: payload.platforms.map((id) => ({ id })),
+    };
 
-  // Update the firm
-  await prisma.firm.update({
+  if (payload.paymentMethods)
+    data.paymentMethods = {
+      set: [],
+      connect: payload.paymentMethods.map((id) => ({ id })),
+    };
+
+  if (payload.payoutMethods)
+    data.payoutMethods = {
+      set: [],
+      connect: payload.payoutMethods.map((id) => ({ id })),
+    };
+
+  if (payload.commissions)
+    data.commissions = {
+      set: [],
+      connect: payload.commissions.map((id) => ({ id })),
+    };
+
+  if (payload.firmRules)
+    data.firmRules = {
+      set: [],
+      connect: payload.firmRules.map((id) => ({ id })),
+    };
+
+  if (payload.offers)
+    data.offers = { set: [], connect: payload.offers.map((id) => ({ id })) };
+
+  if (payload.assets)
+    data.leverages = {
+      create: payload.assets.map((asset) => ({ assets: asset })),
+    };
+
+  // Perform update
+  const updatedFirm = await prisma.firm.update({
     where: { id: firmId },
-    data: {
-      ...scalarFields,
-      ...relationalData,
-    },
+    data,
   });
+
+  return updatedFirm;
 };
 
 export const FirmService = {

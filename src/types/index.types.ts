@@ -31,3 +31,12 @@ export interface SearchParams {
 export type QueryT = {
   [key: string]: any;
 };
+
+export type ServerError_T = {
+  status?: number;
+  data?: {
+    signOut?: boolean;
+    accessTokenExpired?: boolean;
+    refreshTokenExpired?: boolean;
+  };
+};

@@ -14,6 +14,7 @@ const signupValidationSchema = z.object({
       isAggradedToTermsAndPolicies: z.boolean(
         "You must agree to the Terms of Use and Privacy Policy."
       ),
+      phoneNumber: z.string("Phone number is required!"),
     })
     .strict(),
 });
