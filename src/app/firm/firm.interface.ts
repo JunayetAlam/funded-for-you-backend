@@ -1,1 +1,4 @@
-// Define Firm interfaces here
+export type FirmParams = {
+  firmId: string;
+  [key: string]: string;
+};

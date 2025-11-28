@@ -1,4 +1,34 @@
+import { authorize } from "@/middlewares";
+import { uploadMiddleware } from "@/middlewares/uploadFiles.middleware";
+import validateRequest from "@/middlewares/validate-request";
 import express from "express";
+import { FirmController } from "./firm.controller";
+import { FirmValidation } from "./firm.validation";
+
 const router = express.Router();
+
+router.get("/", FirmController.getAllFirms);
+
+router.post(
+  "/",
+  authorize("SUPER_ADMIN"),
+  uploadMiddleware.single("logo", {
+    isRequired: true,
+    allowedFileTypes: ["image/*"],
+  }),
+  validateRequest(FirmValidation.createFirm),
+  FirmController.createFirm
+);
+
+router.patch(
+  "/:firmId",
+  authorize("SUPER_ADMIN"),
+  uploadMiddleware.single("logo", {
+    isRequired: false,
+    allowedFileTypes: ["image/*"],
+  }),
+  validateRequest(FirmValidation.updateFirm),
+  FirmController.updatePropFirm
+);
 
 export const FirmRoutes = router;

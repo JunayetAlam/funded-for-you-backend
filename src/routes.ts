@@ -4,6 +4,7 @@ import { AuthRoutes } from "./app/auth/auth.route";
 import { BrokerRoutes } from "./app/broker/broker.route";
 import { ContactUsRoutes } from "./app/contact-us/contact-us.route";
 import { FAQRoutes } from "./app/faq/faq.route";
+import { FirmRoutes } from "./app/firm/firm.route";
 import { InstrumentRoutes } from "./app/instrument/instrument.route";
 import { NewsLetterRoutes } from "./app/news-letter/news-letter.route";
 import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
@@ -61,6 +62,11 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/users",
     route: UsersRoutes,
+  },
+
+  {
+    path: "/firms",
+    route: FirmRoutes,
   },
 ];
 

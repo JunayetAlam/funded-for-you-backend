@@ -34,6 +34,9 @@ const createFirm = z.object({
       commissions: stringArray("Commission"),
       firmRules: stringArray("Firm rule"),
       offers: stringArray("Offer"),
+      affiliateLink: z
+        .string("Affiliate link cannot be empty")
+        .min(1, "Affiliate link cannot be empty"),
     })
     .strict(),
 });
@@ -71,6 +74,10 @@ const updateFirm = z.object({
       commissions: stringArray("Commission").optional(),
       firmRules: stringArray("Firm rule").optional(),
       offers: stringArray("Offer").optional(),
+      affiliateLink: z
+        .string("Affiliate link cannot be empty")
+        .min(1, "Affiliate link cannot be empty")
+        .optional(),
     })
     .strict(),
 });

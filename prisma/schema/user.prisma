@@ -35,7 +35,6 @@ model User {
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
   userSurvey UserSurvey?
-  country    Country?    @relation(fields: [countryId], references: [id])
 
   @@map("users")
 }
@@ -46,9 +45,9 @@ model UserSurvey {
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
 
-  howDidYouHearUs   String  @default("")
-  tradingExperience String? @default("")
-  assetsTraded      Asset[]
+  howDidYouHearUs   String   @default("")
+  tradingExperience String?  @default("")
+  assetsTraded      String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

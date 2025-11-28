@@ -93,3 +93,22 @@ export const deleteFromCloudStorage = async (
     }
   }
 };
+
+// --------------------- Replace ---------------------
+export const replaceInCloudStorage = async <
+  T extends MulterFile | MulterFile[],
+>(
+  oldFiles: string | string[], // existing file URL(s) to delete
+  newFiles: T, // new file(s) to upload
+  folder = "uploads"
+): Promise<T extends MulterFile[] ? string[] : string> => {
+  // Delete old files first
+  if (oldFiles) {
+    await deleteFromCloudStorage(oldFiles);
+  }
+
+  // Upload new files
+  const uploadedUrls = await uploadToCloudStorage(newFiles, folder);
+
+  return uploadedUrls as T extends MulterFile[] ? string[] : string;
+};

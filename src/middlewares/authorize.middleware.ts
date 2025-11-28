@@ -8,7 +8,10 @@ import { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import { SignOptions } from "jsonwebtoken";
 
-type RoleOrLoggedIn = UserRoleEnum | "LOGGED_IN";
+type RoleOrLoggedIn =
+  | UserRoleEnum
+  | "LOGGED_IN"
+  | (UserRoleEnum | "LOGGED_IN")[];
 
 interface AuthOptions {
   optional?: boolean;
@@ -35,7 +38,7 @@ const authorize =
       if (!accessToken) {
         if (options.optional) return next();
         throw new AppError(httpStatus.UNAUTHORIZED, "You are not authorized!", {
-          accessTokenExpired: true,
+          signOut: true,
         });
       }
 
@@ -50,8 +53,9 @@ const authorize =
         // Try to refresh token if refresh token exists
         if (!refreshToken) {
           if (options.optional) return next();
-          throw new AppError(httpStatus.UNAUTHORIZED, "Access token expired", {
+          throw new AppError(httpStatus.UNAUTHORIZED, "Refresh token expired", {
             accessTokenExpired: true,
+            signOut: true,
           });
         }
 
@@ -164,6 +168,8 @@ const authorize =
           sameSite: "lax",
         });
 
+        console.log({ isNewRefreshTokenSet: true });
+
         req.user = {
           ...decodedRefreshToken,
           role: user.role,
@@ -197,11 +203,15 @@ const authorize =
       };
 
       // Role check
-      if (role && role !== "LOGGED_IN" && req.user.role !== role) {
-        throw new AppError(
-          httpStatus.FORBIDDEN,
-          "You are not allowed to do this action!"
-        );
+      if (role && role !== "LOGGED_IN") {
+        const allowedRoles = Array.isArray(role) ? role : [role];
+
+        if (!allowedRoles.includes(req.user.role)) {
+          throw new AppError(
+            httpStatus.FORBIDDEN,
+            "You are not allowed to do this action!"
+          );
+        }
       }
 
       next();

@@ -1,6 +1,9 @@
 node_modules
 
 /dist
-.dist
+/dist
+
+/upload
+.upload
 
 /src/generated/prisma
