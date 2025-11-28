@@ -1,0 +1,16 @@
+enum StepsEnum {
+    STEP1
+    STEP2
+    STEP3
+    STEP4
+    INSTANT
+}
+
+enum PayoutReqEnum {
+    ON_DEMAND
+    DAYS_7
+    DAYS_14
+    DAYS_21
+    IMMEDIATE
+    ON_DEMAND_THEN_EVERY_7_DAYS
+}

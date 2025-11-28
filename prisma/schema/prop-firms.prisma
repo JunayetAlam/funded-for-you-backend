@@ -29,6 +29,7 @@ model Firm {
     offers              Offer[]
     spreads             Spread[]
     leverages           Leverage[]
+    challenges          Challenge[]
 
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt

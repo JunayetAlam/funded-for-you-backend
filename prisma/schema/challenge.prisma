@@ -1,0 +1,36 @@
+model Challenge {
+    id             String        @unique @default(uuid())
+    firmId         String
+    firm           Firm          @relation(fields: [firmId], references: [id])
+    title          String
+    resetType      String
+    accountSize    Float
+    steps          StepsEnum
+    profitTarget   Float[]
+    dailyLoss      Float
+    maxLoss        Float
+    maxLostType    MaxLossType
+    profitSplit    Int
+    payouFrequency PayoutReqEnum
+    price          Float
+    minTradingDays Int
+    timeLimit      Int
+    maxLeverage    String
+
+    newsTrading      Boolean
+    copyTrading      Boolean
+    EAs              Boolean
+    weekend          Boolean
+    overnightHolding Boolean
+    stopLossRequired Boolean
+    refundableFee    Boolean
+
+    isDeleted Boolean  @default(false)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+enum MaxLossType {
+    STATIC
+    DYNAMIC
+}
