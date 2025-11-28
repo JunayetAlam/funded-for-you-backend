@@ -18,6 +18,8 @@ const createSymbolValue = catchAsync(async (req, res) => {
         );
     }
 
+
+
     // ✅ Check Firm
     await prisma.spread.findUniqueOrThrow({
         where: {
@@ -35,6 +37,22 @@ const createSymbolValue = catchAsync(async (req, res) => {
         },
         select: { id: true },
     });
+
+    const isExistWithSameSpreadAndSymbol = await prisma.spreadSymbolValue.findFirst({
+        where: {
+            spreadId: data.spreadId,
+            symbolId: data.symbolId,
+            isDeleted: false,
+        },
+    });
+
+
+    if (isExistWithSameSpreadAndSymbol) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Spread symbol value already exists"
+        );
+    }
 
     const result = await prisma.spreadSymbolValue.create({
         data,
@@ -109,6 +127,61 @@ const getSingleSymbolValue = catchAsync(async (req, res) => {
 const updateSymbolValue = catchAsync(async (req, res) => {
     const id = req.params.id;
     const data: Partial<SpreadSymbolValue> = req.body;
+
+    const previousSymbolValue = await prisma.spreadSymbolValue.findUniqueOrThrow({
+        where: { id, isDeleted: false },
+    });
+
+    if (data.symbolId || data.spreadId) {
+        if (data.symbolId && data.spreadId) {
+            const isExistWithSameSpreadAndSymbol = await prisma.spreadSymbolValue.findFirst({
+                where: {
+                    spreadId: data.spreadId,
+                    symbolId: data.symbolId,
+                    isDeleted: false,
+                },
+            });
+
+            if (isExistWithSameSpreadAndSymbol) {
+                throw new AppError(
+                    httpStatus.BAD_REQUEST,
+                    "Spread symbol value already exists"
+                );
+            }
+        } else if (!data.symbolId) {
+            const isExistWithSameSpreadAndSymbol = await prisma.spreadSymbolValue.findFirst({
+                where: {
+                    spreadId: data.spreadId,
+                    symbolId: previousSymbolValue.symbolId,
+                    isDeleted: false,
+                },
+            });
+
+            if (isExistWithSameSpreadAndSymbol) {
+                throw new AppError(
+                    httpStatus.BAD_REQUEST,
+                    "Spread symbol value already exists"
+                );
+            }
+        } else {
+            const isExistWithSameSpreadAndSymbol = await prisma.spreadSymbolValue.findFirst({
+                where: {
+                    spreadId: previousSymbolValue.spreadId,
+                    symbolId: data.symbolId,
+                    isDeleted: false,
+                },
+            });
+
+            if (isExistWithSameSpreadAndSymbol) {
+                throw new AppError(
+                    httpStatus.BAD_REQUEST,
+                    "Spread symbol value already exists"
+                );
+            }
+        }
+
+    }
+
 
     if (
         data.maxValue !== undefined &&

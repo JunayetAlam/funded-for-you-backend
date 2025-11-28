@@ -12,6 +12,8 @@ model Spread {
   spreadSymbolValues SpreadSymbolValue[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
+
+  @@index([firmId, type])
 }
 
 model SpreadSymbolValue {

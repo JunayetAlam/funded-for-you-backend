@@ -139,32 +139,24 @@ const getAllFirmsAndSpread = catchAsync(async (req, res) => {
 const getSingleFirmAndSpread = catchAsync(async (req, res) => {
     const id = req.params.id;
 
-    const result = await prisma.firm.findUniqueOrThrow({
-        where: { id },
+    const result = await prisma.spread.findUniqueOrThrow({
+        where: {
+            isDeleted: false,
+            id
+        },
         select: {
             id: true,
-            title: true,
-            logoUrl: true,
-            slug: true,
-            spreads: {
+            type: true,
+            platform: true,
+            spreadSymbolValues: {
                 where: {
                     isDeleted: false
                 },
                 select: {
                     id: true,
-                    type: true,
-                    platform: true,
-                    spreadSymbolValues: {
-                        where: {
-                            isDeleted: false
-                        },
-                        select: {
-                            id: true,
-                            maxValue: true,
-                            minValue: true,
-                            symbolId: true,
-                        }
-                    }
+                    maxValue: true,
+                    minValue: true,
+                    symbolId: true,
                 }
             }
         }

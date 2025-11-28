@@ -27,11 +27,8 @@ model Firm {
     commissions         Commission[]
     firmRules           FirmRule[]
     offers              Offer[]
-<<<<<<< HEAD
     spreads             Spread[]
-=======
     leverages           Leverage[]
->>>>>>> 3bc24add5b7b67e9a39c345c0af7b67057b820ff
 
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt
@@ -139,8 +136,8 @@ model Leverage {
     id String @id @default(uuid())
 
     assets String
-    firm   Firm?   @relation(fields: [firmId], references: [id])
-    firmId String?
+    firm   Firm   @relation(fields: [firmId], references: [id])
+    firmId String
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

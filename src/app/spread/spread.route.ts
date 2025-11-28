@@ -68,7 +68,7 @@ router.post(
     SymbolService.createSymbol
 );
 
-router.get("/symbol", SymbolService.getAllSymbols);
+router.get("/symbol/all", SymbolService.getAllSymbols);
 
 router.get("/symbol/:id", SymbolService.getSingleSymbol);
 

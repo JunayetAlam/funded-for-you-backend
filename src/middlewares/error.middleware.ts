@@ -49,9 +49,10 @@ const errorMiddleware = (
     statusCode = 400;
     message = `Missing value: field ${err.meta?.field_name} cannot be null.`;
     errorDetails = { code: err.code, field: err.meta?.field_name };
-  } else if (err?.code === "P2025") {
+  } else if (err?.code === 'P2025') {
+    console.log(err)
     statusCode = 404;
-    message = `Record not found. ${err.meta?.cause || ""}`.trim();
+    message = `${err?.meta?.modelName} Not Found!!`;
     errorDetails = { code: err.code, cause: err.meta?.cause };
   } else if (err instanceof PrismaClientValidationError) {
     statusCode = 400;
@@ -114,8 +115,7 @@ const errorMiddleware = (
 
   // Log device and request info
   logger.info(
-    `${req.headers["user-agent"] || "Unknown"} | ip: ${
-      req.ip || req.headers["x-forwarded-for"] || req.connection.remoteAddress
+    `${req.headers["user-agent"] || "Unknown"} | ip: ${req.ip || req.headers["x-forwarded-for"] || req.connection.remoteAddress
     } | ${req.method} ${req.url}`,
     { type: "Device" }
   );
