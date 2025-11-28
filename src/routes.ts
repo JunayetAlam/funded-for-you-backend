@@ -10,6 +10,7 @@ import { NewsLetterRoutes } from "./app/news-letter/news-letter.route";
 import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
 import { UsersRoutes } from "./app/users/users.route";
+import { SpreadRoutes } from "./app/spread/spread.route";
 
 const router: Router = express.Router();
 
@@ -67,6 +68,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/firms",
     route: FirmRoutes,
+  },
+  {
+    path: "/spreads",
+    route: SpreadRoutes,
   },
 ];
 

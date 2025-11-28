@@ -14,8 +14,11 @@ model Firm {
     isDeleted Boolean   @default(false)
     deletedAt DateTime?
 
-    brokers             Broker[]
-    platforms           Platform[]
+    brokers Broker[]
+
+    // Explicitly name the relation
+    platforms Platform[] @relation("FirmPlatforms")
+
     paymentMethods      PaymentMethod[] @relation("PaymentsOnFirm")
     payoutMethods       PaymentMethod[] @relation("PayoutsOnFirm")
     restrictedCountries String[]
@@ -24,6 +27,7 @@ model Firm {
     commissions         Commission[]
     firmRules           FirmRule[]
     offers              Offer[]
+    spreads             Spread[]
 
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt
@@ -33,18 +37,21 @@ model Firm {
     @@index([title])
 }
 
-model Broker {
+model Platform {
     id String @id @default(uuid())
 
     title   String
     logoUrl String
-    firms   Firm[]
+
+    // Explicitly name the relations to match Firm
+    firms   Firm[]   @relation("FirmPlatforms")
+    spreads Spread[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 }
 
-model Platform {
+model Broker {
     id String @id @default(uuid())
 
     title   String
