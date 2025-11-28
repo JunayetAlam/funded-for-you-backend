@@ -5,9 +5,10 @@ model User {
   password String
   role     UserRoleEnum @default(USER)
 
-  phoneNumber                   String?     @unique
-  status                        UserStatus  @default(ACTIVE)
-  bio                           String?     @default("")
+  phoneNumber String?    @unique
+  status      UserStatus @default(ACTIVE)
+  bio         String?    @default("")
+
   location                      String?     @default("")
   profile                       String?     @default("")
   isAgreeWithTerms              Boolean     @default(true)
@@ -16,8 +17,6 @@ model User {
   emailVerificationTokenExpires DateTime?
   resetPasswordToken            String?     @default("")
   resetPasswordTokenExpires     DateTime?
-  createdAt                     DateTime    @default(now())
-  updatedAt                     DateTime    @updatedAt
   magicLinks                    MagicLink[]
 
   notifications     NotificationUser[]
@@ -27,20 +26,45 @@ model User {
   refreshTokens     RefreshToken[]
   contactUsRequests ContactUs[]
   accessTokens      AccessTokens[]
+  countryId         String?
+
+  isAggradedToTermsAndPolicies Boolean
+  isConsentToReceiveEmails     Boolean @default(false)
+  hasTakenSurvey               Boolean @default(false)
+
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  userSurvey UserSurvey?
+  country    Country?    @relation(fields: [countryId], references: [id])
 
   @@map("users")
 }
 
+model UserSurvey {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
+
+  howDidYouHearUs   String  @default("")
+  tradingExperience String? @default("")
+  assetsTraded      Asset[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model UserDevices {
-  id              String   @id @default(ulid())
+  id              String  @id @default(ulid())
   userId          String
-  deviceSessionId String   @unique
-  userAgent       String   @default("")
-  deviceName      String?  @default("")
-  ip              String?  @default("")
-  location        String?  @default("")
-  createdAt       DateTime @default(now())
-  lastActive      DateTime @updatedAt
+  deviceSessionId String  @unique
+  userAgent       String  @default("")
+  deviceName      String? @default("")
+  ip              String? @default("")
+
+  lastActive DateTime @updatedAt
+  location   String?  @default("")
+  createdAt  DateTime @default(now())
 }
 
 model UserOTP {

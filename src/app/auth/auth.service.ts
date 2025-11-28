@@ -23,11 +23,11 @@ const isDev = env.NODE_ENV === "development";
 const signup = async (
   payload: z.infer<typeof AuthValidation.signupValidationSchema>["body"]
 ) => {
-  // if (!payload.isAgreeWithTerms)
-  //   throw new AppError(
-  //     httpStatus.BAD_REQUEST,
-  //     ResponseMessages.AUTH.SIGNUP.TERMS_NOT_AGREED
-  //   );
+  if (!payload.isAggradedToTermsAndPolicies)
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      ResponseMessages.AUTH.SIGNUP.TERMS_NOT_AGREED
+    );
 
   const existingUser = await prisma.user.findUnique({
     where: { email: payload.email },
@@ -43,7 +43,7 @@ const signup = async (
           fullName: payload.fullName,
           password: hashedPassword,
           role: UserRoleEnum.USER,
-          isAgreeWithTerms: payload.isAgreeWithTerms,
+          isAgreeWithTerms: payload.isAggradedToTermsAndPolicies,
           isEmailVerified: false,
         },
       });
@@ -68,7 +68,7 @@ const signup = async (
       email: payload.email,
       password: hashedPassword,
       role: UserRoleEnum.USER,
-      isAgreeWithTerms: payload.isAgreeWithTerms,
+      isAggradedToTermsAndPolicies: payload.isAggradedToTermsAndPolicies,
       isEmailVerified: false,
       authType: AuthType.EMAIL,
     },

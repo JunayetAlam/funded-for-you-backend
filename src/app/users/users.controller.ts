@@ -16,6 +16,17 @@ const getAllUsers = catchAsync(async (req, res) => {
   });
 });
 
+const submitSurvey = catchAsync(async (req, res) => {
+  const result = await UsersService.submitSurvey(req.user.id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Users retrieved successfully",
+    data: result,
+  });
+});
+
 const getSingleUser = catchAsync(async (req, res) => {
   const { userId } = req.params;
   const result = await UsersService.getSingleUser(userId);
@@ -81,4 +92,5 @@ export const UsersController = {
   getProfile,
   deleteMyProfile,
   changeUserStatus,
+  submitSurvey,
 };

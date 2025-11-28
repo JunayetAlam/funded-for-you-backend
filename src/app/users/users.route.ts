@@ -24,4 +24,11 @@ router.delete(
   UsersController.deleteMyProfile
 );
 
+router.post(
+  "/survey",
+  authorize("LOGGED_IN"),
+  validateRequest(UsersValidation.submitSurvey),
+  UsersController.submitSurvey
+);
+
 export const UsersRoutes = router;

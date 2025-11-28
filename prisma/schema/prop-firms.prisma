@@ -3,9 +3,8 @@ model Firm {
     slug String @unique
 
     affiliateLink String
-
-    title   String
-    logoUrl String
+    title         String
+    logoUrl       String
 
     yearsInOperation Float
     dateEstablished  DateTime?
@@ -39,8 +38,7 @@ model Broker {
 
     title   String
     logoUrl String
-
-    firms Firm[]
+    firms   Firm[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -51,8 +49,7 @@ model Platform {
 
     title   String
     logoUrl String
-
-    firms Firm[]
+    firms   Firm[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -74,13 +71,14 @@ model PaymentMethod {
 model Asset {
     id String @id @default(uuid())
 
-    title String
+    title        String
+    firms        Firm[]
+    leverages    Leverage[]
+    userSurvey   UserSurvey? @relation(fields: [userSurveyId], references: [id])
+    userSurveyId String?
 
-    firms Firm[]
-
-    createdAt DateTime   @default(now())
-    updatedAt DateTime   @updatedAt
-    leverages Leverage[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Country {
@@ -90,12 +88,12 @@ model Country {
     nameShort String @unique
     flagUrl   String
 
-    firms Firm[] @relation("Countries")
+    firms               Firm[] @relation("Countries")
+    restrictedCountries Firm[] @relation("RestrictedCountries")
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
-
-    restrictedCountries Firm[] @relation("RestrictedCountries")
+    users     User[]
 
     @@unique([name, nameShort])
 }

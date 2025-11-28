@@ -61,8 +61,6 @@ const authorize =
           },
         });
 
-        console.log({ dbRefreshToken });
-
         if (
           !dbRefreshToken ||
           dbRefreshToken.expiresAt < new Date() ||

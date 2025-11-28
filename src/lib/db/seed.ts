@@ -12,6 +12,7 @@ const SUPER_ADMIN_DATA = {
   isAgreeWithTerms: true,
   isEmailVerified: true,
   authType: AuthType.EMAIL,
+  isAggradedToTermsAndPolicies: true,
 };
 
 export const seedSuperAdmin = async () => {

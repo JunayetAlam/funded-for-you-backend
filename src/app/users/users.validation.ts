@@ -9,4 +9,16 @@ const updateUserStatus = z.object({
     .strict(),
 });
 
-export const UsersValidation = { updateUserStatus };
+const submitSurvey = z.object({
+  body: z
+    .object({
+      howDidYouHearUs: z.string().optional(),
+      tradingExperience: z.string().optional(),
+      assetsTraded: z.array(z.string()).optional(),
+    })
+    .strict(),
+});
+
+export const UsersValidation = { updateUserStatus, submitSurvey };
+
+export type SubmitSurveyInput = z.infer<typeof submitSurvey>;

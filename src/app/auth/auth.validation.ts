@@ -11,12 +11,9 @@ const signupValidationSchema = z.object({
       password: z
         .string("Password is required!")
         .min(6, { message: "Password must be at least 6 characters long" }),
-      isAgreeWithTerms: z
-        .boolean()
-        .refine((val) => val === true, {
-          message: "You must agree to the terms and conditions",
-        })
-        .optional(),
+      isAggradedToTermsAndPolicies: z.boolean(
+        "You must agree to the Terms of Use and Privacy Policy."
+      ),
     })
     .strict(),
 });
