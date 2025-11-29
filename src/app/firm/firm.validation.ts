@@ -1,5 +1,31 @@
-import { StepsEnum } from "@prisma/client";
+import { FirmTypeEnum, StepsEnum } from "@prisma/client";
 import z from "zod";
+
+const LeverageSchema = z.array(
+  z.object({
+    asset: z.string("Asset cannot be empty").min(1, "Asset cannot be empty"),
+    instantLeverage: z
+      .number("Instant leverage is required")
+      .int("Instant leverage must be an integer")
+      .min(0)
+      .optional(),
+    firstStepLeverage: z
+      .number("First step leverage is required")
+      .int("First step leverage must be an integer")
+      .min(0)
+      .optional(),
+    secondStepLeverage: z
+      .number("Second step leverage is required")
+      .int("Second step leverage must be an integer")
+      .min(0)
+      .optional(),
+    thirdStepLeverage: z
+      .number("Third step leverage is required")
+      .int("Third step leverage must be an integer")
+      .min(0)
+      .optional(),
+  })
+);
 
 // Helper for string arrays with validation
 const stringArray = (fieldName: string) =>
@@ -13,6 +39,7 @@ const stringArray = (fieldName: string) =>
 const createFirm = z.object({
   body: z
     .object({
+      firmType: z.enum(FirmTypeEnum),
       title: z.string("Title is required").min(1, "Title cannot be empty"),
       yearsInOperation: z
         .number("Years in operation is required")
@@ -37,9 +64,14 @@ const createFirm = z.object({
       affiliateLink: z
         .string("Affiliate link cannot be empty")
         .min(1, "Affiliate link cannot be empty"),
-      maxAllocation: z.number("Max allocation cannot be empty").min(1, "Max allocation cannot be empty"),
-      country: z.string("Country cannot be empty").min(1, "Country cannot be empty"),
+      maxAllocation: z
+        .number("Max allocation cannot be empty")
+        .min(1, "Max allocation cannot be empty"),
+      country: z
+        .string("Country cannot be empty")
+        .min(1, "Country cannot be empty"),
       programTypes: z.array(z.enum(StepsEnum)),
+      leverage: LeverageSchema.default([]).optional(),
     })
     .strict(),
 });
@@ -81,8 +113,14 @@ const updateFirm = z.object({
         .string("Affiliate link cannot be empty")
         .min(1, "Affiliate link cannot be empty")
         .optional(),
-      maxAllocation: z.number("Max allocation cannot be empty").min(1, "Max allocation cannot be empty").optional(),
-      country: z.string("Country cannot be empty").min(1, "Country cannot be empty").optional(),
+      maxAllocation: z
+        .number("Max allocation cannot be empty")
+        .min(1, "Max allocation cannot be empty")
+        .optional(),
+      country: z
+        .string("Country cannot be empty")
+        .min(1, "Country cannot be empty")
+        .optional(),
       programTypes: z.array(z.enum(StepsEnum)).optional(),
     })
     .strict(),

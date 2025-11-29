@@ -2,6 +2,8 @@ model Firm {
     id   String @id @default(uuid())
     slug String @unique
 
+    firmType FirmTypeEnum
+
     affiliateLink String
     title         String
     logoUrl       String
@@ -37,6 +39,7 @@ model Firm {
     updatedAt      DateTime        @updatedAt
     announcements  Announcements[]
     instrumentType String[]
+    privacyPolicy  String          @default("")
 
     @@index([title])
 }
@@ -123,9 +126,13 @@ model Announcements {
 model Offer {
     id String @id @default(uuid())
 
-    code        String
-    description String
     //   TODO: Discounts
+
+    code            String
+    description     String
+    offerPercentage Float
+
+    ifActiveOne Boolean @default(false)
 
     endDate DateTime?
     firmId  String
@@ -142,6 +149,16 @@ model Leverage {
     firm   Firm   @relation(fields: [firmId], references: [id])
     firmId String
 
+    instantLeverage    Int?
+    firstStepLeverage  Int?
+    secondStepLeverage Int?
+    thirdStepLeverage  Int?
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+}
+
+enum FirmTypeEnum {
+    FOREX
+    FUTURES
 }

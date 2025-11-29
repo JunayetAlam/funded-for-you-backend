@@ -23,7 +23,12 @@ const getAllFirms = async (query: FirmParams) => {
       ceo: true,
       dateEstablished: true,
       yearsInOperation: true,
-      offers: true,
+      offers: {
+        where: {
+          ifActiveOne: true,
+        },
+        take: 1,
+      },
       brokers: true,
       platforms: true,
       paymentMethods: {
@@ -38,6 +43,7 @@ const getAllFirms = async (query: FirmParams) => {
       countries: true,
       leverages: true,
       maxAllocation: true,
+      country: true,
     })
     .filter()
     .sort()
@@ -48,6 +54,7 @@ const getAllFirms = async (query: FirmParams) => {
   const formattedData = data.map((firm: any) => ({
     ...firm,
     assets: firm.leverages.map((lev: any) => lev.assets),
+    offer: firm.offers.length > 0 ? firm.offers[0] : null,
   }));
 
   return { data: formattedData, meta };
@@ -87,9 +94,20 @@ const createFirm = async (
       offers: {
         connect: [],
       },
+      leverages: {
+        createMany: {
+          data: (payload?.leverage ?? []).map((leverage) => ({
+            assets: leverage.asset,
+            firstStepLeverage: leverage.firstStepLeverage,
+            secondStepLeverage: leverage.secondStepLeverage,
+            thirdStepLeverage: leverage.thirdStepLeverage,
+          })),
+        },
+      },
       logoUrl: payload.logoUrl || "",
       slug,
       affiliateLink: payload.affiliateLink || "",
+      instrumentType: payload.typeOfInstruments,
     },
   });
 

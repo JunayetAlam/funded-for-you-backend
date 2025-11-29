@@ -1,15 +1,16 @@
 import express, { Application, Router } from "express";
+import { AnnouncementsRoutes } from "./app/announcements/announcements.route";
 import { AuthRoutes } from "./app/auth/auth.route";
 import { BrokerRoutes } from "./app/broker/broker.route";
+import { ChallengeRoutes } from "./app/challenge/challenge.route";
 import { ContactUsRoutes } from "./app/contact-us/contact-us.route";
 import { FAQRoutes } from "./app/faq/faq.route";
 import { FirmRoutes } from "./app/firm/firm.route";
 import { NewsLetterRoutes } from "./app/news-letter/news-letter.route";
 import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
-import { UsersRoutes } from "./app/users/users.route";
 import { SpreadRoutes } from "./app/spread/spread.route";
-import { ChallengeRoutes } from "./app/challenge/challenge.route";
+import { UsersRoutes } from "./app/users/users.route";
 
 const router: Router = express.Router();
 
@@ -65,6 +66,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/challenges",
     route: ChallengeRoutes,
+  },
+  {
+    path: "/announcements",
+    route: AnnouncementsRoutes,
   },
 ];
 
