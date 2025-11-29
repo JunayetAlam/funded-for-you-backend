@@ -31,8 +31,7 @@ const getAllFirms = async (query: FirmParams) => {
           id: true,
           title: true,
           logoUrl: true,
-
-        }
+        },
       },
       payoutMethods: true,
       typeOfInstruments: true,
