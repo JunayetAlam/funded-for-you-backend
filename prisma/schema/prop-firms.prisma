@@ -14,10 +14,11 @@ model Firm {
     isDeleted Boolean   @default(false)
     deletedAt DateTime?
 
-    brokers Broker[]
-
+    brokers      Broker[]
+    country      String      @default("Kuwait")
+    programTypes StepsEnum[] @default([STEP1])
     // Explicitly name the relation
-    platforms Platform[] @relation("FirmPlatforms")
+    platforms    Platform[]  @relation("FirmPlatforms")
 
     paymentMethods      PaymentMethod[] @relation("PaymentsOnFirm")
     payoutMethods       PaymentMethod[] @relation("PayoutsOnFirm")
@@ -30,6 +31,7 @@ model Firm {
     spreads             Spread[]
     leverages           Leverage[]
     challenges          Challenge[]
+    maxAllocation       Int             @default(0)
 
     createdAt      DateTime        @default(now())
     updatedAt      DateTime        @updatedAt

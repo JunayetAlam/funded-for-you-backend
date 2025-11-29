@@ -35,7 +35,7 @@ const getAllFirms = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Firms retrieved successfully",
-    data: data,
+    ...data
   });
 });
 
