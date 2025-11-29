@@ -54,9 +54,55 @@ class QueryBuilder<
     ) => {
       const keys = path.split(".");
       let current = obj;
+
       keys.forEach((key, index) => {
         if (index === keys.length - 1) {
-          current[key] = value;
+          let isRange = false;
+          let isArray = false;
+          let fieldName = key;
+
+          // Detect range: key starts with "range_"
+          if (key.startsWith("array_")) {
+            isArray = true;
+            fieldName = key.slice(6); // remove prefix
+          }
+          if (key.startsWith("range_")) {
+            isRange = true;
+            fieldName = key.slice(6); // remove prefix
+          }
+
+          if (isRange) {
+            if (typeof value === "string") {
+              if (value.includes("-")) {
+                const [min, max] = value.split("-").map(Number);
+                if (!isNaN(min) && (isNaN(max) || !isNaN(max))) {
+                  current[fieldName] = {
+                    gte: min,
+                    lte: isNaN(max) ? Infinity : max,
+                  };
+                } else {
+                  // Non-numeric → fallback string
+                  current[fieldName] = value;
+                }
+              } else if (!isNaN(Number(value))) {
+                current[fieldName] = { gte: Number(value), lte: Infinity };
+              } else {
+                // Non-numeric → fallback string
+                current[fieldName] = value;
+              }
+            } else if (typeof value === "number") {
+              current[fieldName] = { gte: value, lte: Infinity };
+            } else {
+              current[fieldName] = value;
+            }
+          } else if (isArray) {
+            if (typeof value === "string") {
+              const values = value.split(",").map(v => v.trim());
+              current[fieldName] = { hasEvery: values };
+            }
+          } else {
+            current[fieldName] = value;
+          }
         } else {
           if (!current[key] || typeof current[key] !== "object") {
             current[key] = {};
@@ -65,6 +111,7 @@ class QueryBuilder<
         }
       });
     };
+
 
     for (const [key, value] of Object.entries(queryObj)) {
       setNestedObject(formattedFilters, key, value);
@@ -77,6 +124,7 @@ class QueryBuilder<
 
     return this;
   }
+
 
   // Sorting
   sort() {
