@@ -9,6 +9,7 @@ import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
 import { UsersRoutes } from "./app/users/users.route";
 import { SpreadRoutes } from "./app/spread/spread.route";
+import { ChallengeRoutes } from "./app/challenge/challenge.route";
 
 const router: Router = express.Router();
 
@@ -60,6 +61,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/spreads",
     route: SpreadRoutes,
+  },
+  {
+    path: "/challenges",
+    route: ChallengeRoutes,
   },
 ];
 

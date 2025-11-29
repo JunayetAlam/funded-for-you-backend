@@ -12,7 +12,6 @@ import { CreateFirm, UpdateFirm } from "./firm.validation";
 
 const getAllFirms = async (query: FirmParams) => {
   const firmQuery = new QueryBuilder(prisma.firm, query);
-
   const { data, meta } = await firmQuery
     .search(["id", "name", "fullName", "email"])
     .customFields({
@@ -27,13 +26,24 @@ const getAllFirms = async (query: FirmParams) => {
       offers: true,
       brokers: true,
       platforms: true,
-      paymentMethods: true,
+      paymentMethods: {
+        select: {
+          id: true,
+          title: true,
+          logoUrl: true,
+
+        }
+      },
       payoutMethods: true,
       typeOfInstruments: true,
       countries: true,
       leverages: true,
+      maxAllocation: true,
     })
+    .filter()
+    .sort()
     .paginate()
+    .exclude()
     .execute();
 
   const formattedData = data.map((firm: any) => ({

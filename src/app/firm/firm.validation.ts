@@ -1,3 +1,4 @@
+import { StepsEnum } from "@prisma/client";
 import z from "zod";
 
 // Helper for string arrays with validation
@@ -36,6 +37,9 @@ const createFirm = z.object({
       affiliateLink: z
         .string("Affiliate link cannot be empty")
         .min(1, "Affiliate link cannot be empty"),
+      maxAllocation: z.number("Max allocation cannot be empty").min(1, "Max allocation cannot be empty"),
+      country: z.string("Country cannot be empty").min(1, "Country cannot be empty"),
+      programTypes: z.array(z.enum(StepsEnum)),
     })
     .strict(),
 });
@@ -77,6 +81,9 @@ const updateFirm = z.object({
         .string("Affiliate link cannot be empty")
         .min(1, "Affiliate link cannot be empty")
         .optional(),
+      maxAllocation: z.number("Max allocation cannot be empty").min(1, "Max allocation cannot be empty").optional(),
+      country: z.string("Country cannot be empty").min(1, "Country cannot be empty").optional(),
+      programTypes: z.array(z.enum(StepsEnum)).optional(),
     })
     .strict(),
 });
