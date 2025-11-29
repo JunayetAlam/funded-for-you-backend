@@ -1,4 +1,5 @@
 import { authorize } from "@/middlewares";
+import { uploadMiddleware } from "@/middlewares/uploadFiles.middleware";
 import validateRequest from "@/middlewares/validate-request";
 import express from "express";
 import { UsersController } from "./users.controller";
@@ -12,10 +13,11 @@ router.get("/me", authorize("LOGGED_IN"), UsersController.getProfile);
 router.get("/:userId", authorize("SUPER_ADMIN"), UsersController.getSingleUser);
 
 router.patch(
-  "/:userId/status",
-  validateRequest(UsersValidation.updateUserStatus),
-  authorize("SUPER_ADMIN"),
-  UsersController.changeUserStatus
+  "/me",
+  authorize("LOGGED_IN"),
+  uploadMiddleware.single("profile"),
+  validateRequest(UsersValidation.updateMyProfile),
+  UsersController.updateMyProfile
 );
 
 router.delete(
@@ -29,6 +31,13 @@ router.post(
   authorize("LOGGED_IN"),
   validateRequest(UsersValidation.submitSurvey),
   UsersController.submitSurvey
+);
+
+router.patch(
+  "/:userId/status",
+  validateRequest(UsersValidation.updateUserStatus),
+  authorize("SUPER_ADMIN"),
+  UsersController.changeUserStatus
 );
 
 export const UsersRoutes = router;

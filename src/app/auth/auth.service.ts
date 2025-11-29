@@ -15,7 +15,10 @@ import { addMinutes } from "date-fns";
 import httpStatus from "http-status";
 import { JwtPayload, SignOptions } from "jsonwebtoken";
 import z from "zod";
-import { AuthValidation } from "./auth.validation";
+import {
+  AuthValidation,
+  ChangePasswordValidationInput,
+} from "./auth.validation";
 
 const isDev = env.NODE_ENV === "development";
 
@@ -413,6 +416,8 @@ const refreshAccessToken = async (token: string) => {
     where: { token },
   });
 
+  console.log({ storedToken });
+
   if (
     !storedToken ||
     storedToken.revoked ||
@@ -474,6 +479,12 @@ const refreshAccessToken = async (token: string) => {
   return {
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
+    user: {
+      email: decoded.email,
+      id: decoded.id,
+      name: decoded.name,
+      role: decoded.role,
+    },
   };
 };
 
@@ -524,9 +535,9 @@ const sendMagicLink = async (email: string, purpose: MagicLinkPurposeEnum) => {
 
 const changePassword = async (
   user: JwtPayload,
-  payload: { oldPassword: string; newPassword: string }
+  payload: ChangePasswordValidationInput["body"]
 ) => {
-  const dbUser = await prisma.user.findUniqueOrThrow({
+  const dbUser = await insecurePrisma.user.findUniqueOrThrow({
     where: { email: user.email, status: "ACTIVE" },
   });
 

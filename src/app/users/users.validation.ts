@@ -19,6 +19,21 @@ const submitSurvey = z.object({
     .strict(),
 });
 
-export const UsersValidation = { updateUserStatus, submitSurvey };
+const updateMyProfile = z.object({
+  body: z
+    .object({
+      fullName: z.string().optional(),
+      phoneNumber: z.string().optional(),
+      location: z.string().optional(),
+    })
+    .strict(),
+});
+
+export const UsersValidation = {
+  updateUserStatus,
+  submitSurvey,
+  updateMyProfile,
+};
 
 export type SubmitSurveyInput = z.infer<typeof submitSurvey>;
+export type UpdateMyProfileInput = z.infer<typeof updateMyProfile>;

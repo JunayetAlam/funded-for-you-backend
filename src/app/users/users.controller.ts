@@ -86,6 +86,25 @@ const changeUserStatus = catchAsync(async (req, res) => {
   });
 });
 
+const updateMyProfile = catchAsync(async (req, res) => {
+  const userId = req.user.id;
+  const profileData = req.body;
+  const newFile = req.file;
+
+  const result = await UsersService.updateMyProfile(
+    userId,
+    profileData,
+    newFile
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: result.message,
+    data: result.user,
+  });
+});
+
 export const UsersController = {
   getAllUsers,
   getSingleUser,
@@ -93,4 +112,5 @@ export const UsersController = {
   deleteMyProfile,
   changeUserStatus,
   submitSurvey,
+  updateMyProfile,
 };

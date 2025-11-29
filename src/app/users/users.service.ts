@@ -1,10 +1,11 @@
 import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 import QueryBuilder from "@/helpers/prisma/query-builder";
+import { replaceInCloudStorage } from "@/lib/uploadFileToStorage";
 import { QueryT } from "@/types/index.types";
 import { UserStatus } from "@prisma/client";
 import httpStatus from "http-status";
-import { SubmitSurveyInput } from "./users.validation";
+import { SubmitSurveyInput, UpdateMyProfileInput } from "./users.validation";
 
 const submitSurvey = async (
   userId: string,
@@ -31,26 +32,6 @@ const submitSurvey = async (
       "You have already taken the survey"
     );
   }
-
-  const assetsTradedDb = await prisma.asset.findMany({
-    where: {
-      id: {
-        in: surveyPayload.assetsTraded,
-      },
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  await prisma.userSurvey.create({
-    data: {
-      ...surveyPayload,
-      assetsTraded: {
-        connect: (assetsTradedDb || [])?.map((asset) => ({ id: asset.id })),
-      },
-    },
-  });
 
   await prisma.user.update({
     where: {
@@ -145,9 +126,46 @@ const changeUserStatus = async (userId: string, status: UserStatus) => {
   return { message: "User status updated successfully", user };
 };
 
+const updateMyProfile = async (
+  userId: string,
+  profileData: UpdateMyProfileInput["body"] & { profile?: string },
+  newFile: Express.Multer.File | undefined
+) => {
+  const profile = await prisma.user.findFirstOrThrow({
+    where: { id: userId },
+    select: { profile: true },
+  });
+
+  if (newFile) {
+    profileData.profile = await replaceInCloudStorage(
+      profile.profile as string,
+      newFile
+    );
+  }
+
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: profileData,
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      status: true,
+      profile: true,
+      location: true,
+      authType: true,
+      role: true,
+      phoneNumber: true,
+    },
+  });
+
+  return { message: "Profile updated successfully", user };
+};
+
 export const UsersService = {
   getAllUsers,
   getSingleUser,
   changeUserStatus,
   submitSurvey,
+  updateMyProfile,
 };

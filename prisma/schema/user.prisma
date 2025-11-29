@@ -103,6 +103,8 @@ model RefreshToken {
   createdAt  DateTime       @default(now())
   user       User           @relation(fields: [userId], references: [id])
   clientType ClientTypeEnum @default(MOBILE)
+
+  @@unique([userId, token])
 }
 
 model AccessTokens {
@@ -114,6 +116,8 @@ model AccessTokens {
   createdAt  DateTime       @default(now())
   user       User           @relation(fields: [userId], references: [id])
   clientType ClientTypeEnum @default(MOBILE)
+
+  @@unique([userId, token])
 }
 
 enum ClientTypeEnum {

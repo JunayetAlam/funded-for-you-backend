@@ -58,7 +58,7 @@ router.post(
 );
 
 router.post(
-  "/refresh-access-token",
+  "/refresh-token",
   // validateRequest(AuthValidation.resetPasswordValidationSchema),
   AuthController.refreshAccessToken
 );

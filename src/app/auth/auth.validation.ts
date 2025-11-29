@@ -96,3 +96,10 @@ export const AuthValidation = {
   resetPasswordValidationSchema,
   changePasswordValidationSchema,
 };
+
+export type ChangePasswordValidationInput = z.infer<
+  typeof changePasswordValidationSchema
+>;
+export type resetPasswordValidationInput = z.infer<
+  typeof resetPasswordValidationSchema
+>;

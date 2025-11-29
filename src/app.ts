@@ -7,7 +7,6 @@ import {
   rootMiddleware,
 } from "@/middlewares";
 import router from "@/routes";
-import { StripeWebHook } from "@/utils/stripeUtils";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { Application } from "express";
@@ -20,7 +19,11 @@ const app: Application = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: ["http://localhost:3000", "http://localhost:3001"],
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://10.0.30.117:3000",
+    ],
     credentials: true,
   })
 );
@@ -33,13 +36,6 @@ app.use(cookieParser());
 // Static folders
 app.use("/public", express.static(path.join(process.cwd(), "public")));
 app.use("/upload", express.static(path.join(process.cwd(), "upload")));
-
-// Webhooks (Stripe requires raw body)
-app.post(
-  "/api/v1/payments/webhook",
-  express.raw({ type: "application/json" }),
-  StripeWebHook
-);
 
 // API routes
 app.use(attachUser);

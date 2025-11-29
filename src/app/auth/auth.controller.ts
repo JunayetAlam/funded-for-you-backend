@@ -26,29 +26,32 @@ const login = catchAsync(async (req, res) => {
   const clientType = ((req.headers["x-client-type"] as string) ||
     "WEB") as ClientTypeEnum;
 
+  console.log(clientType);
+
   console.log({ clientType });
 
   const result = await AuthServices.login(email, password);
 
-  res.cookie("refreshToken", result.refreshToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "strict", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-  });
+  if (clientType === "WEB") {
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "strict", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    });
 
-  res.cookie("accessToken", result.accessToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "lax", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-  });
-
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "lax", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    });
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "User logged in successfully",
     data: {
-      ...(clientType === "MOBILE" ? result : {}),
+      ...result,
     },
   });
 });
@@ -63,25 +66,26 @@ const loginAdmin = catchAsync(async (req, res) => {
 
   const result = await AuthServices.loginAdmin(email, password);
 
-  res.cookie("refreshToken", result.refreshToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "strict", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-  });
+  if (clientType === "WEB") {
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "strict", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    });
 
-  res.cookie("accessToken", result.accessToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "lax", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-  });
-
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "lax", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    });
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "User logged in successfully",
     data: {
-      ...(clientType === "MOBILE" ? result : {}),
+      ...result,
     },
   });
 });
@@ -150,25 +154,26 @@ const refreshAccessToken = catchAsync(async (req, res) => {
 
   const result = await AuthServices.refreshAccessToken(refreshToken);
 
-  res.cookie("refreshToken", result.refreshToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "lax", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
-  });
+  if (clientType === "WEB") {
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "lax", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_REFRESH_EXPIRES_IN!), // set expiry dynamically
+    });
 
-  res.cookie("accessToken", result.accessToken, {
-    httpOnly: true, // cannot be accessed via JS
-    secure: !isDev, // true in production with HTTPS
-    sameSite: "lax", // prevent CSRF
-    maxAge: parseExpiry(env.JWT_ACCESS_EXPIRES_IN!), // set expiry dynamically
-  });
-
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true, // cannot be accessed via JS
+      secure: !isDev, // true in production with HTTPS
+      sameSite: "lax", // prevent CSRF
+      maxAge: parseExpiry(env.JWT_ACCESS_EXPIRES_IN!), // set expiry dynamically
+    });
+  }
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "Refresh token generated successfully",
     data: {
-      ...(clientType === "MOBILE" ? result : {}),
+      ...result,
     },
   });
 });
