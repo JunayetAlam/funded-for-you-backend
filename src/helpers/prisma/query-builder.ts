@@ -1,6 +1,7 @@
 // Query Builder in Prisma
 
 import { setNestedObject, wrapIfLogical } from "./setNestedObject";
+import { makeNestedObject } from "./setNestedObjectForSort";
 
 type ExtractSelect<T> = T extends { findMany(args: { select: infer S }): any }
   ? S
@@ -79,7 +80,9 @@ class QueryBuilder<
   sort() {
     const sort = (this.query.sort as string)?.split(",") || ["-createdAt"];
     this.prismaQuery.orderBy = sort.map((field) =>
-      field.startsWith("-") ? { [field.slice(1)]: "desc" } : { [field]: "asc" }
+      field.startsWith("-")
+        ? makeNestedObject(field.slice(1), "desc")
+        : makeNestedObject(field, "asc")
     );
     return this;
   }
