@@ -44,7 +44,14 @@ class QueryBuilder<
   // Filter
   filter() {
     const queryObj = { ...this.query };
-    const excludeFields = ["searchTerm", "sort", "limit", "page", "fields", "exclude"];
+    const excludeFields = [
+      "searchTerm",
+      "sort",
+      "limit",
+      "page",
+      "fields",
+      "exclude",
+    ];
     excludeFields.forEach((field) => delete queryObj[field]);
 
     const formattedFilters: Record<string, unknown> = {};
