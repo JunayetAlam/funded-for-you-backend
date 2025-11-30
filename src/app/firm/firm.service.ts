@@ -210,14 +210,8 @@ const getSingleFirm = async (firmId: string) => {
       yearsInOperation: true,
       brokers: true,
       platforms: true,
-      paymentMethods: {
-        select: {
-          id: true,
-          title: true,
-          logoUrl: true,
-        },
-      },
       payoutMethods: true,
+      offerPercentage: true,
       typeOfInstruments: true,
       countries: true,
       leverages: true,
