@@ -27,19 +27,14 @@ const getAllFirms = async (query: FirmParams) => {
       yearsInOperation: true,
       brokers: true,
       platforms: true,
-      paymentMethods: {
-        select: {
-          id: true,
-          title: true,
-          logoUrl: true,
-        },
-      },
-      payoutMethods: true,
       typeOfInstruments: true,
-      countries: true,
-      leverages: true,
       maxAllocation: true,
       country: true,
+      leverages: {
+        select: {
+          assets: true,
+        },
+      },
     })
     .filter()
     .sort()
@@ -49,7 +44,7 @@ const getAllFirms = async (query: FirmParams) => {
 
   const formattedData = data.map((firm: any) => ({
     ...firm,
-    assets: firm.leverages.map((lev: any) => lev.assets),
+    assets: firm?.leverages?.map((lev: any) => lev.assets),
   }));
 
   return { data: formattedData, meta };
@@ -226,15 +221,24 @@ const getSingleFirm = async (firmId: string) => {
       restrictedCountries: true,
       spreads: true,
       programTypes: true,
+      paymentMethods: true,
+      offers: {
+        where: {
+          isDeleted: false,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     },
   });
 
   const formattedData = {
     ...firm,
-    assets: firm?.leverages.map((lev: any) => lev.assets),
+    assets: firm?.leverages?.map((lev: any) => lev.assets),
   };
 
-  return { firm: formattedData };
+  return formattedData;
 };
 
 export const FirmService = {

@@ -60,6 +60,8 @@ const getAllUsers = async (query: QueryT) => {
       authType: true,
       role: true,
       phoneNumber: true,
+      createdAt: true,
+      hasTakenSurvey: true,
     })
     .paginate()
     .execute();
