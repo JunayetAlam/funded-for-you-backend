@@ -1,0 +1,15 @@
+model Offer {
+    id String @id @default(uuid())
+
+    code            String
+    offerPercentage Float
+    isExclusive     Boolean @default(false)
+
+    endDate   DateTime?
+    firmId    String
+    firm      Firm      @relation(fields: [firmId], references: [id])
+    isDeleted Boolean   @default(false)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

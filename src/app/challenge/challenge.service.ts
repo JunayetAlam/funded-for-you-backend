@@ -80,6 +80,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
       firm: {
         select: {
           id: true,
+          slug: true,
           title: true,
           logoUrl: true,
           platforms: true,
