@@ -28,7 +28,7 @@ const createOffer = catchAsync(async (req, res) => {
 
 const updateOffer = catchAsync(async (req, res) => {
   const data: Offer = req.body;
-
+  const id = req.params.id;
   if (data.firmId) {
     await prisma.firm.findUniqueOrThrow({
       where: {
@@ -40,7 +40,7 @@ const updateOffer = catchAsync(async (req, res) => {
   }
   const result = await prisma.offer.update({
     where: {
-      id: data.id,
+      id: id,
       isDeleted: false,
     },
     data,
@@ -82,10 +82,21 @@ const getSingleOffer = catchAsync(async (req, res) => {
 
 const getOffersByFirmId = catchAsync(async (req, res) => {
   const id = req.params.id;
-  const result = await prisma.offer.findMany({
+  const result = await prisma.firm.findUniqueOrThrow({
     where: {
-      firmId: id,
+      id,
       isDeleted: false,
+    },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      logoUrl: true,
+      offers: {
+        where: {
+          isDeleted: false,
+        },
+      },
     },
   });
 
@@ -97,7 +108,35 @@ const getOffersByFirmId = catchAsync(async (req, res) => {
 });
 
 const getAllOffersByFirm = catchAsync(async (req, res) => {
-  const query = req.query;
+  const query: Record<string, any> = req.query;
+  query.offers = {
+    some: {},
+  };
+
+  query.offers.some.isDeleted = false;
+  query.isDeleted = false;
+  if (query.isExclusive === "true") {
+    query.offers.some.isExclusive = true;
+  }
+  if (query.isCurrentMonth === "true") {
+    const now = new Date();
+    const endOfMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+      23,
+      59,
+      59
+    );
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    query.offers.some.createdAt = {
+      gte: startOfMonth,
+      lte: endOfMonth,
+    };
+  }
+  delete query.isExclusive;
+  delete query.isCurrentMonth;
+
   const offerQuery = new QueryBuilder(prisma.firm, query);
   const result = await offerQuery
     .search(["title"])

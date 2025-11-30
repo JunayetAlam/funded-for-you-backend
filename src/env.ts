@@ -18,7 +18,7 @@ const EnvSchema = z.object({
 
   JWT_ACCESS_SECRET: z.string().min(1, "JWT_ACCESS_SECRET is required"),
   JWT_REFRESH_SECRET: z.string().min(1, "JWT_REFRESH_SECRET is required"),
-  JWT_ACCESS_EXPIRES_IN: z.string().default("1d"),
+  JWT_ACCESS_EXPIRES_IN: z.string().default("125d"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
 
   MAIL_HOST: z.string().min(1, "MAIL_HOST is required"),

@@ -8,6 +8,6 @@ router.patch("/:id", authorize("SUPER_ADMIN"), OfferService.updateOffer);
 router.delete("/:id", authorize("SUPER_ADMIN"), OfferService.deleteOffer);
 router.get("/:id", OfferService.getSingleOffer);
 router.get("/firm/:id", OfferService.getOffersByFirmId);
-router.get("/firm", OfferService.getAllOffersByFirm);
+router.get("/", OfferService.getAllOffersByFirm);
 
 export const OfferRoutes = router;
