@@ -41,6 +41,7 @@ model Firm {
     instrumentType String[]
     privacyPolicy  String          @default("")
 
+    @@unique([slug, firmType])
     @@index([title])
 }
 

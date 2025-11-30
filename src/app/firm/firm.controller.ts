@@ -4,6 +4,18 @@ import httpStatus from "http-status";
 import { FirmParams } from "./firm.interface";
 import { FirmService } from "./firm.service";
 
+const getSingleFirm = catchAsync(async (req, res) => {
+  const { firmId } = req.params;
+
+  const data = await FirmService.getSingleFirm(firmId);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Firm retrieved successfully",
+    data: data,
+  });
+});
+
 const createFirm = catchAsync(async (req, res) => {
   const logoFile = req.file as Express.Multer.File;
 
@@ -35,7 +47,7 @@ const getAllFirms = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Firms retrieved successfully",
-    ...data
+    ...data,
   });
 });
 
@@ -43,4 +55,5 @@ export const FirmController = {
   createFirm,
   getAllFirms,
   updatePropFirm,
+  getSingleFirm,
 };

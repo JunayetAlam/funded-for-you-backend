@@ -200,8 +200,64 @@ const updatePropFirm = async (
   return updatedFirm;
 };
 
+const getSingleFirm = async (firmId: string) => {
+  const firm = await prisma.firm.findFirst({
+    where: {
+      OR: [{ id: firmId }, { slug: firmId }],
+    },
+    select: {
+      id: true,
+      affiliateLink: true,
+      title: true,
+      logoUrl: true,
+      slug: true,
+      ceo: true,
+      dateEstablished: true,
+      yearsInOperation: true,
+      offers: {
+        where: {
+          ifActiveOne: true,
+        },
+        take: 1,
+      },
+      brokers: true,
+      platforms: true,
+      paymentMethods: {
+        select: {
+          id: true,
+          title: true,
+          logoUrl: true,
+        },
+      },
+      payoutMethods: true,
+      typeOfInstruments: true,
+      countries: true,
+      leverages: true,
+      maxAllocation: true,
+      country: true,
+      firmRules: true,
+      commissions: true,
+      instrumentType: true,
+      privacyPolicy: true,
+      firmType: true,
+      restrictedCountries: true,
+      spreads: true,
+      programTypes: true,
+    },
+  });
+
+  const formattedData = {
+    ...firm,
+    assets: firm?.leverages.map((lev: any) => lev.assets),
+    offer: (firm?.offers ?? [])?.length > 0 ? firm?.offers[0] : null,
+  };
+
+  return { firm: formattedData };
+};
+
 export const FirmService = {
   createFirm,
   getAllFirms,
   updatePropFirm,
+  getSingleFirm,
 };

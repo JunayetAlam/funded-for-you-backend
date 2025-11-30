@@ -8,6 +8,7 @@ import { FirmValidation } from "./firm.validation";
 const router = express.Router();
 
 router.get("/", FirmController.getAllFirms);
+router.get("/:firmId", FirmController.getSingleFirm);
 
 router.post(
   "/",
