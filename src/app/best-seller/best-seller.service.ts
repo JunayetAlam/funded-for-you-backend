@@ -107,8 +107,8 @@ const updateBestSeller = catchAsync(async (req, res) => {
 
 const handleChangeIndexOfWeeklyBestSeller = catchAsync(async (req, res) => {
   const id = req.params.id;
-  const newRank = req.body.weeklyRank;
-
+  const newRank = req.body.index;
+  console.log(newRank);
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.bestSeller.findUniqueOrThrow({
       where: { id },
@@ -167,7 +167,7 @@ const handleChangeIndexOfWeeklyBestSeller = catchAsync(async (req, res) => {
 
 const handleChangeIndexOfMonthlyBestSeller = catchAsync(async (req, res) => {
   const id = req.params.id;
-  const newRank = req.body.monthlyRank;
+  const newRank = req.body.index;
 
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.bestSeller.findUniqueOrThrow({
@@ -227,7 +227,7 @@ const handleChangeIndexOfMonthlyBestSeller = catchAsync(async (req, res) => {
 
 const handleChangeIndexOfRankBestSeller = catchAsync(async (req, res) => {
   const id = req.params.id;
-  const newRank = req.body.rank;
+  const newRank = req.body.index;
 
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.bestSeller.findUniqueOrThrow({
@@ -372,6 +372,18 @@ const getBestSeller = catchAsync(async (req, res) => {
           title: true,
           slug: true,
           logoUrl: true,
+          offers: {
+            orderBy: {
+              createdAt: "desc",
+            },
+            take: 1,
+            select: {
+              id: true,
+              code: true,
+              offerPercentage: true,
+              endDate: true,
+            },
+          },
         },
       },
     },
@@ -387,6 +399,8 @@ const getBestSeller = catchAsync(async (req, res) => {
 
 const getAllBestSeller = catchAsync(async (req, res) => {
   const query: Record<string, any> = req.query;
+
+  query.sort = query.sort || "rank";
   const bestSellerQuery = new QueryBuilder(prisma.bestSeller, query);
   const result = await bestSellerQuery
     .search(["firm.title"])
@@ -407,6 +421,18 @@ const getAllBestSeller = catchAsync(async (req, res) => {
           title: true,
           slug: true,
           logoUrl: true,
+          offers: {
+            orderBy: {
+              createdAt: "desc",
+            },
+            take: 1,
+            select: {
+              id: true,
+              code: true,
+              offerPercentage: true,
+              endDate: true,
+            },
+          },
         },
       },
     })

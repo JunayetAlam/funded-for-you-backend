@@ -4,7 +4,7 @@ model BestSeller {
     type        BestSellerTypeEnum?
     weeklyRank  Int
     monthlyRank Int
-    rank        Int                 @default(0)
+    rank        Int
 
     firmId String
     firm   Firm   @relation(fields: [firmId], references: [id])

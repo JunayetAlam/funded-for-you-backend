@@ -27,4 +27,10 @@ router.patch(
   BestSellerService.handleChangeIndexOfMonthlyBestSeller
 );
 
+router.patch(
+  "/rank/:id",
+  authorize("SUPER_ADMIN"),
+  BestSellerService.handleChangeIndexOfRankBestSeller
+);
+
 export const BestSellerRoutes = router;
