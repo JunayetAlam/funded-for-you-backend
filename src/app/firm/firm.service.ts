@@ -13,7 +13,7 @@ import { CreateFirm, UpdateFirm } from "./firm.validation";
 const getAllFirms = async (query: FirmParams) => {
   const firmQuery = new QueryBuilder(prisma.firm, query);
   const { data, meta } = await firmQuery
-    .search([])
+    .search(["title", "ceo"])
     .customFields({
       id: true,
       affiliateLink: true,
