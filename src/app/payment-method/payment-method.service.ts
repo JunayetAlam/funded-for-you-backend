@@ -18,6 +18,7 @@ export const getAllPaymentMethod = async (query: QueryT) => {
 
   const { data, meta } = await paymentMethodQuery
     .search(["title", "id"])
+    .filter()
     .sort()
     .customFields({
       id: true,
@@ -27,7 +28,7 @@ export const getAllPaymentMethod = async (query: QueryT) => {
     .paginate()
     .execute();
 
-  return { paymentMethods: data, meta };
+  return { data, meta };
 };
 
 const getSinglePaymentMethod = async (paymentMethodId: string) => {
