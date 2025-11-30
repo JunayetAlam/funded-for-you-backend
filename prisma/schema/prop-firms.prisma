@@ -42,6 +42,8 @@ model Firm {
     instrumentType String[]
     privacyPolicy  String          @default("")
 
+    offerPercentage Float?
+
     @@unique([slug, firmType])
     @@index([title])
 }

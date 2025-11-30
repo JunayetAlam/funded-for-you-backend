@@ -21,6 +21,7 @@ const getAllFirms = async (query: FirmParams) => {
       logoUrl: true,
       slug: true,
       ceo: true,
+      firmType: true,
       dateEstablished: true,
       yearsInOperation: true,
       brokers: true,
