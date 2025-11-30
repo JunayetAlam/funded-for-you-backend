@@ -9,7 +9,7 @@ const getAllPaymentMethod = catchAsync(async (req, res) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     message: "Payment methods retrieved successfully",
-    data: data,
+    ...data,
   });
 });
 
