@@ -90,9 +90,6 @@ const deleteSpread = catchAsync(async (req, res) => {
 const getAllFirmsAndSpread = catchAsync(async (req, res) => {
   const query: Record<string, unknown> = req.query;
 
-  const type: SpreadType = (query.type as SpreadType) || "POPULAR";
-  delete query.type;
-
   const spreadQuery = new QueryBuilder(prisma.spread, query);
   const result = await spreadQuery
     .search(["firm.title", "platform.title"])
@@ -119,7 +116,10 @@ const getAllFirmsAndSpread = catchAsync(async (req, res) => {
         },
       },
     })
+    .filter()
+    .sort()
     .paginate()
+    .exclude()
     .execute();
 
   sendResponse(res, {

@@ -29,6 +29,7 @@ const createOffer = catchAsync(async (req, res) => {
 const updateOffer = catchAsync(async (req, res) => {
   const data: Offer = req.body;
   const id = req.params.id;
+  console.log({ data, id });
   if (data.firmId) {
     await prisma.firm.findUniqueOrThrow({
       where: {
@@ -113,8 +114,6 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
     some: {},
   };
 
-  query.offers.some.isDeleted = false;
-  query.isDeleted = false;
   if (query.isExclusive === "true") {
     query.offers.some.isExclusive = true;
   }
@@ -136,6 +135,8 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
   }
   delete query.isExclusive;
   delete query.isCurrentMonth;
+  query.offers.some.isDeleted = false;
+  query.isDeleted = false;
 
   const offerQuery = new QueryBuilder(prisma.firm, query);
   const result = await offerQuery
@@ -148,6 +149,9 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
       slug: true,
       logoUrl: true,
       offers: {
+        where: {
+          isDeleted: false,
+        },
         select: {
           code: true,
           createdAt: true,
