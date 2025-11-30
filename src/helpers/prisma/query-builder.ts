@@ -1,6 +1,6 @@
 // Query Builder in Prisma
 
-import { setNestedObject, wrapIfLogical } from "./setNesterObject";
+import { setNestedObject, wrapIfLogical } from "./setNestedObject";
 
 type ExtractSelect<T> = T extends { findMany(args: { select: infer S }): any }
   ? S
