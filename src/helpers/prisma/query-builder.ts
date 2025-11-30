@@ -21,7 +21,7 @@ class QueryBuilder<
 
   // Search
   search(searchableFields: string[]) {
-    const q = this.query.q as string;
+    const q = this.query.searchTerm as string;
     if (q) {
       this.prismaQuery.where = {
         ...this.prismaQuery.where,
@@ -44,7 +44,7 @@ class QueryBuilder<
   // Filter
   filter() {
     const queryObj = { ...this.query };
-    const excludeFields = ["q", "sort", "limit", "page", "fields", "exclude"];
+    const excludeFields = ["searchTerm", "sort", "limit", "page", "fields", "exclude"];
     excludeFields.forEach((field) => delete queryObj[field]);
 
     const formattedFilters: Record<string, unknown> = {};

@@ -23,12 +23,6 @@ const getAllFirms = async (query: FirmParams) => {
       ceo: true,
       dateEstablished: true,
       yearsInOperation: true,
-      offers: {
-        where: {
-          ifActiveOne: true,
-        },
-        take: 1,
-      },
       brokers: true,
       platforms: true,
       paymentMethods: {
@@ -214,12 +208,6 @@ const getSingleFirm = async (firmId: string) => {
       ceo: true,
       dateEstablished: true,
       yearsInOperation: true,
-      offers: {
-        where: {
-          ifActiveOne: true,
-        },
-        take: 1,
-      },
       brokers: true,
       platforms: true,
       paymentMethods: {
@@ -249,7 +237,6 @@ const getSingleFirm = async (firmId: string) => {
   const formattedData = {
     ...firm,
     assets: firm?.leverages.map((lev: any) => lev.assets),
-    offer: (firm?.offers ?? [])?.length > 0 ? firm?.offers[0] : null,
   };
 
   return { firm: formattedData };
