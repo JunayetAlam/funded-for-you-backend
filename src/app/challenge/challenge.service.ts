@@ -98,7 +98,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Challenge fetched successfully",
-    data: result,
+    ...result,
   });
 });
 

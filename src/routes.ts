@@ -11,6 +11,7 @@ import { PaymentMethodRoutes } from "./app/payment-method/payment-method.route";
 import { PlatformRoutes } from "./app/platform/platform.route";
 import { SpreadRoutes } from "./app/spread/spread.route";
 import { UsersRoutes } from "./app/users/users.route";
+import { OfferRoutes } from "./app/offer/offer.route";
 
 const router: Router = express.Router();
 
@@ -70,6 +71,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/announcements",
     route: AnnouncementsRoutes,
+  },
+  {
+    path: "/offers",
+    route: OfferRoutes,
   },
 ];
 

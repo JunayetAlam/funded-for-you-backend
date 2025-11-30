@@ -1,4 +1,5 @@
 import { prisma } from "@/db";
+import QueryBuilder from "@/helpers/prisma/query-builder";
 import catchAsync from "@/utils/catchAsync";
 import sendResponse from "@/utils/sendResponse";
 import { Offer } from "@prisma/client";
@@ -79,18 +80,60 @@ const getSingleOffer = catchAsync(async (req, res) => {
   });
 });
 
-// const getOffersByFirmId = catchAsync(async (req, res) => {
-//     const id = req.params.id;
+const getOffersByFirmId = catchAsync(async (req, res) => {
+  const id = req.params.id;
+  const result = await prisma.offer.findMany({
+    where: {
+      firmId: id,
+      isDeleted: false,
+    },
+  });
 
-//     sendResponse(res, {
-//         statusCode: httpStatus.OK,
-//         message: "Offers fetched successfully",
-//         data: result,
-//     });
-// });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "Offers fetched successfully",
+    data: result,
+  });
+});
+
+const getAllOffersByFirm = catchAsync(async (req, res) => {
+  const query = req.query;
+  const offerQuery = new QueryBuilder(prisma.firm, query);
+  const result = await offerQuery
+    .search(["title"])
+    .sort()
+    .paginate()
+    .customFields({
+      id: true,
+      title: true,
+      slug: true,
+      logoUrl: true,
+      offers: {
+        select: {
+          code: true,
+          createdAt: true,
+          endDate: true,
+          id: true,
+          offerPercentage: true,
+        },
+      },
+    })
+    .filter()
+    .exclude()
+    .execute();
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "Offers fetched successfully",
+    ...result,
+  });
+});
 
 export const OfferService = {
   createOffer,
   updateOffer,
   deleteOffer,
+  getSingleOffer,
+  getOffersByFirmId,
+  getAllOffersByFirm,
 };

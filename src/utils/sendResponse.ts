@@ -45,8 +45,12 @@ const sendResponse = <T extends Record<string, any>>(
     delete response.data.meta;
   }
 
-  if (response.data?.message) {
-    delete response.data.message;
+  if (response?.meta) {
+    jsonResponse.meta = response.meta;
+  }
+
+  if (response.meta) {
+    delete response.meta;
   }
 
   if (message) jsonResponse.message = message;
