@@ -33,6 +33,7 @@ model Firm {
     spreads             Spread[]
     leverages           Leverage[]
     challenges          Challenge[]
+    bestSeller          BestSeller?
     maxAllocation       Int             @default(0)
 
     createdAt      DateTime        @default(now())

@@ -12,6 +12,7 @@ import { PlatformRoutes } from "./app/platform/platform.route";
 import { SpreadRoutes } from "./app/spread/spread.route";
 import { UsersRoutes } from "./app/users/users.route";
 import { OfferRoutes } from "./app/offer/offer.route";
+import { BestSellerRoutes } from "./app/best-seller/best-seller.route";
 
 const router: Router = express.Router();
 
@@ -75,6 +76,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/offers",
     route: OfferRoutes,
+  },
+  {
+    path: "/best-sellers",
+    route: BestSellerRoutes,
   },
 ];
 
