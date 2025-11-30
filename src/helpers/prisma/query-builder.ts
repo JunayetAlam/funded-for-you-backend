@@ -1,6 +1,6 @@
 // Query Builder in Prisma
 
-import { setNestedObject } from "./setNesterObject";
+import { setNestedObject, wrapIfLogical } from "./setNestedObject";
 
 type ExtractSelect<T> = T extends { findMany(args: { select: infer S }): any }
   ? S
@@ -48,20 +48,25 @@ class QueryBuilder<
     excludeFields.forEach((field) => delete queryObj[field]);
 
     const formattedFilters: Record<string, unknown> = {};
-    console.log(queryObj);
 
     for (const [key, value] of Object.entries(queryObj)) {
       setNestedObject(formattedFilters, key, value);
     }
-    console.log(formattedFilters);
+
+    const newFormatedFilters = Object.assign(
+      {},
+      ...Object.entries(formattedFilters).map((item) =>
+        wrapIfLogical(item[0], item[1])
+      )
+    );
+    console.log(JSON.stringify(newFormatedFilters));
     this.prismaQuery.where = {
       ...this.prismaQuery.where,
-      ...formattedFilters,
+      ...newFormatedFilters,
     };
 
     return this;
   }
-
 
   // Sorting
   sort() {
