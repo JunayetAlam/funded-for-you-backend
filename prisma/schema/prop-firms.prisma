@@ -2,7 +2,8 @@ model Firm {
     id   String @id @default(uuid())
     slug String @unique
 
-    firmType FirmTypeEnum
+    isPopular Boolean      @default(false)
+    firmType  FirmTypeEnum
 
     affiliateLink String
     title         String
@@ -43,6 +44,7 @@ model Firm {
     privacyPolicy  String          @default("")
 
     offerPercentage Float?
+    offerCode       String? @default("")
 
     @@unique([slug, firmType])
     @@index([title])

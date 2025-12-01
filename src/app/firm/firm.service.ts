@@ -11,6 +11,16 @@ import { FirmParams } from "./firm.interface";
 import { CreateFirm, UpdateFirm } from "./firm.validation";
 
 const getAllFirms = async (query: FirmParams) => {
+  console.log(query);
+
+  if (query.category === "POPULAR") {
+    query.isPopular = true;
+  } else if (query.category === "NEW") {
+    query.createdAt = {
+      gte: new Date(new Date().setDate(new Date().getDate() - 30)),
+    };
+  }
+  delete query.category;
   const firmQuery = new QueryBuilder(prisma.firm, query);
   const { data, meta } = await firmQuery
     .search(["title", "ceo"])
@@ -26,10 +36,12 @@ const getAllFirms = async (query: FirmParams) => {
       offerPercentage: true,
       yearsInOperation: true,
       brokers: true,
+      isPopular: true,
       platforms: true,
       typeOfInstruments: true,
       maxAllocation: true,
       country: true,
+      offerCode: true,
       leverages: {
         select: {
           assets: true,
@@ -218,6 +230,8 @@ const getSingleFirm = async (firmId: string) => {
       instrumentType: true,
       privacyPolicy: true,
       firmType: true,
+      offerCode: true,
+      isPopular: true,
       restrictedCountries: true,
       spreads: true,
       programTypes: true,

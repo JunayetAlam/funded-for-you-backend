@@ -72,6 +72,9 @@ const createFirm = z.object({
         .min(1, "Country cannot be empty"),
       programTypes: z.array(z.enum(StepsEnum)),
       leverage: LeverageSchema.default([]).optional(),
+      offerPercentage: z.number().optional(),
+      offerCode: z.string().optional(),
+      isPopular: z.boolean().optional(),
     })
     .strict(),
 });
@@ -122,6 +125,9 @@ const updateFirm = z.object({
         .min(1, "Country cannot be empty")
         .optional(),
       programTypes: z.array(z.enum(StepsEnum)).optional(),
+      offerPercentage: z.number().optional(),
+      offerCode: z.string().optional(),
+      isPopular: z.boolean().optional(),
     })
     .strict(),
 });

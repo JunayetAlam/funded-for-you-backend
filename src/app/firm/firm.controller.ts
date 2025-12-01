@@ -41,6 +41,7 @@ const updatePropFirm = catchAsync(async (req, res) => {
 });
 
 const getAllFirms = catchAsync(async (req, res) => {
+  console.log("hello");
   const data = await FirmService.getAllFirms(req.query as FirmParams);
 
   sendResponse(res, {

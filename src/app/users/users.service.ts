@@ -49,7 +49,7 @@ const getAllUsers = async (query: QueryT) => {
   const userQuery = new QueryBuilder(prisma.user, query);
 
   const { data, meta } = await userQuery
-    .search(["id", "name", "fullName", "email"])
+    .search(["fullName", "email"])
     .customFields({
       id: true,
       fullName: true,
