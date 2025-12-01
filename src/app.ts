@@ -12,6 +12,7 @@ import cors from "cors";
 import express, { Application } from "express";
 import helmet from "helmet";
 import path from "path";
+import { env } from "./env";
 
 const app: Application = express();
 
@@ -20,6 +21,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: [
+      "http://23.239.111.164:3008",
       "http://localhost:3000",
       "http://localhost:3001",
       "http://10.0.30.117:3000",
