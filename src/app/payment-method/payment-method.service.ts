@@ -16,6 +16,7 @@ import {
 export const getAllPaymentMethod = async (query: QueryT) => {
   const paymentMethodQuery = new QueryBuilder(prisma.paymentMethod, query);
 
+  query.isDeleted = false;
   const { data, meta } = await paymentMethodQuery
     .search(["title", "id"])
     .filter()
@@ -33,7 +34,7 @@ export const getAllPaymentMethod = async (query: QueryT) => {
 
 const getSinglePaymentMethod = async (paymentMethodId: string) => {
   const paymentMethod = await prisma.paymentMethod.findUnique({
-    where: { id: paymentMethodId },
+    where: { id: paymentMethodId, isDeleted: false },
     select: { id: true, logoUrl: true, title: true, createdAt: true },
   });
 
@@ -49,7 +50,7 @@ const createPaymentMethod = async (
   paymentMethodImageFile: Express.Multer.File
 ) => {
   const paymentMethodExists = await prisma.paymentMethod.findFirst({
-    where: { title: paymentMethodData.title },
+    where: { title: paymentMethodData.title, isDeleted: false },
     select: { id: true },
   });
 
@@ -74,7 +75,7 @@ const updatePaymentMethod = async (
   paymentMethodImageFile?: Express.Multer.File
 ) => {
   const paymentMethodExists = await prisma.paymentMethod.findFirst({
-    where: { id: paymentMethodId },
+    where: { id: paymentMethodId, isDeleted: false },
     select: { id: true, logoUrl: true },
   });
 
@@ -91,6 +92,7 @@ const updatePaymentMethod = async (
       id: {
         not: paymentMethodId,
       },
+      isDeleted: false,
     },
   });
 
@@ -113,6 +115,7 @@ const updatePaymentMethod = async (
   const updatedData = await prisma.paymentMethod.update({
     where: {
       id: paymentMethodId,
+      isDeleted: false,
     },
     data: paymentMethodData,
   });
@@ -122,7 +125,7 @@ const updatePaymentMethod = async (
 
 const deletePaymentMethod = async (paymentMethodId: string) => {
   const paymentMethodData = await prisma.paymentMethod.findUnique({
-    where: { id: paymentMethodId },
+    where: { id: paymentMethodId, isDeleted: false },
     select: { logoUrl: true, title: true },
   });
 
@@ -130,10 +133,9 @@ const deletePaymentMethod = async (paymentMethodId: string) => {
     throw new AppError(httpStatus.NOT_FOUND, "PaymentMethod not found");
   }
 
-  await deleteFromCloudStorage(paymentMethodData.logoUrl);
-
-  await prisma.paymentMethod.delete({
-    where: { id: paymentMethodId },
+  await prisma.paymentMethod.update({
+    where: { id: paymentMethodId, isDeleted: false },
+    data: { isDeleted: true },
   });
 
   return {

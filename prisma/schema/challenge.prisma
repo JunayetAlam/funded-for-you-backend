@@ -1,21 +1,21 @@
 model Challenge {
-    id             String        @unique @default(uuid())
-    firmId         String
-    firm           Firm          @relation(fields: [firmId], references: [id])
-    title          String
-    resetType      String
-    accountSize    Float
-    steps          StepsEnum
-    profitTarget   Float[]
-    dailyLoss      Float
-    maxLoss        Float
-    maxLostType    MaxLossType
-    profitSplit    Int
-    payouFrequency PayoutReqEnum
-    price          Float
-    minTradingDays Int
-    timeLimit      Int
-    maxLeverage    String
+    id              String        @unique @default(uuid())
+    firmId          String
+    firm            Firm          @relation(fields: [firmId], references: [id])
+    title           String
+    resetType       String
+    accountSize     Float
+    steps           StepsEnum
+    profitTarget    Float[]
+    dailyLoss       Float
+    maxLoss         Float
+    maxLostType     MaxLossType
+    profitSplit     Int
+    payoutFrequency PayoutReqEnum @map("payouFrequency")
+    price           Float
+    minTradingDays  Int
+    timeLimit       Int
+    maxLeverage     String
 
     newsTrading      Boolean
     copyTrading      Boolean

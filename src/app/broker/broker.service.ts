@@ -11,6 +11,7 @@ import { QueryT } from "@/types/index.types";
 import { CreateBrokerInput, UpdateBrokerInput } from "./broker.validation";
 
 export const getAllBroker = async (query: QueryT) => {
+  query.isDeleted = false;
   const brokerQuery = new QueryBuilder(prisma.broker, query);
 
   const { data, meta } = await brokerQuery
@@ -21,6 +22,7 @@ export const getAllBroker = async (query: QueryT) => {
       title: true,
       logoUrl: true,
     })
+    .filter()
     .paginate()
     .execute();
 
@@ -29,7 +31,7 @@ export const getAllBroker = async (query: QueryT) => {
 
 const getSingleBroker = async (brokerId: string) => {
   const broker = await prisma.broker.findUnique({
-    where: { id: brokerId },
+    where: { id: brokerId, isDeleted: false },
     select: { id: true, logoUrl: true, title: true, createdAt: true },
   });
 
@@ -45,7 +47,7 @@ const createBroker = async (
   brokerImageFile: Express.Multer.File
 ) => {
   const brokerExists = await prisma.broker.findFirst({
-    where: { title: brokerData.title },
+    where: { title: brokerData.title, isDeleted: false },
     select: { id: true },
   });
 
@@ -68,7 +70,7 @@ const updateBroker = async (
   brokerImageFile?: Express.Multer.File
 ) => {
   const brokerExists = await prisma.broker.findFirst({
-    where: { id: brokerId },
+    where: { id: brokerId, isDeleted: false },
     select: { id: true, logoUrl: true },
   });
 
@@ -85,6 +87,7 @@ const updateBroker = async (
       id: {
         not: brokerId,
       },
+      isDeleted: false,
     },
   });
 
@@ -109,7 +112,7 @@ const updateBroker = async (
 
 const deleteBroker = async (brokerId: string) => {
   const brokerData = await prisma.broker.findUnique({
-    where: { id: brokerId },
+    where: { id: brokerId, isDeleted: false },
     select: { logoUrl: true, title: true },
   });
 
@@ -119,8 +122,9 @@ const deleteBroker = async (brokerId: string) => {
 
   await deleteFromCloudStorage(brokerData.logoUrl);
 
-  await prisma.broker.delete({
-    where: { id: brokerId },
+  await prisma.broker.update({
+    where: { id: brokerId, isDeleted: false },
+    data: { isDeleted: true },
   });
 
   return { message: `Broker '${brokerData.title}' deleted successfully` };

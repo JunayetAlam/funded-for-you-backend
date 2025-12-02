@@ -64,7 +64,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
       minTradingDays: true,
       newsTrading: true,
       overnightHolding: true,
-      payouFrequency: true,
+      payoutFrequency: true,
       profitSplit: true,
       price: true,
       resetType: true,
@@ -91,6 +91,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
       },
     })
     .filter()
+    .sort()
     .paginate()
     .exclude()
     .execute();
@@ -122,7 +123,7 @@ const getSingleChallenge = catchAsync(async (req, res) => {
       minTradingDays: true,
       newsTrading: true,
       overnightHolding: true,
-      payouFrequency: true,
+      payoutFrequency: true,
       profitSplit: true,
       price: true,
       resetType: true,

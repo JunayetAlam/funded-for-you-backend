@@ -14,6 +14,7 @@ import {
 } from "./platform.validation";
 
 export const getAllPlatform = async (query: QueryT) => {
+  query.isDeleted = false;
   const platformQuery = new QueryBuilder(prisma.platform, query);
 
   const { data, meta } = await platformQuery
@@ -23,7 +24,9 @@ export const getAllPlatform = async (query: QueryT) => {
       id: true,
       title: true,
       logoUrl: true,
+      isDeleted: true,
     })
+    .filter()
     .paginate()
     .execute();
 
@@ -32,7 +35,7 @@ export const getAllPlatform = async (query: QueryT) => {
 
 const getSinglePlatform = async (platformId: string) => {
   const platform = await prisma.platform.findUnique({
-    where: { id: platformId },
+    where: { id: platformId, isDeleted: false },
     select: { id: true, logoUrl: true, title: true, createdAt: true },
   });
 
@@ -48,7 +51,7 @@ const createPlatform = async (
   platformImageFile: Express.Multer.File
 ) => {
   const platformExists = await prisma.platform.findFirst({
-    where: { title: platformData.title },
+    where: { title: platformData.title, isDeleted: false },
     select: { id: true },
   });
 
@@ -71,7 +74,7 @@ const updatePlatform = async (
   platformImageFile?: Express.Multer.File
 ) => {
   const platformExists = await prisma.platform.findFirst({
-    where: { id: platformId },
+    where: { id: platformId, isDeleted: false },
     select: { id: true, logoUrl: true },
   });
 
@@ -88,6 +91,7 @@ const updatePlatform = async (
       id: {
         not: platformId,
       },
+      isDeleted: false,
     },
   });
 
@@ -106,6 +110,7 @@ const updatePlatform = async (
   const updatedData = await prisma.platform.update({
     where: {
       id: platformId,
+      isDeleted: false,
     },
     data: platformData,
   });
@@ -115,7 +120,7 @@ const updatePlatform = async (
 
 const deletePlatform = async (platformId: string) => {
   const platformData = await prisma.platform.findUnique({
-    where: { id: platformId },
+    where: { id: platformId, isDeleted: false },
     select: { logoUrl: true, title: true },
   });
 
@@ -125,8 +130,9 @@ const deletePlatform = async (platformId: string) => {
 
   await deleteFromCloudStorage(platformData.logoUrl);
 
-  await prisma.platform.delete({
-    where: { id: platformId },
+  await prisma.platform.update({
+    where: { id: platformId, isDeleted: false },
+    data: { isDeleted: true },
   });
 
   return { message: `Platform '${platformData.title}' deleted successfully` };

@@ -53,12 +53,11 @@ model Firm {
 model Platform {
     id String @id @default(uuid())
 
-    title   String
-    logoUrl String
-
-    // Explicitly name the relations to match Firm
-    firms   Firm[]   @relation("FirmPlatforms")
-    spreads Spread[]
+    title     String
+    logoUrl   String
+    firms     Firm[]   @relation("FirmPlatforms")
+    spreads   Spread[]
+    isDeleted Boolean  @default(false)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -67,9 +66,10 @@ model Platform {
 model Broker {
     id String @id @default(uuid())
 
-    title   String
-    logoUrl String
-    firms   Firm[]
+    title     String
+    logoUrl   String
+    firms     Firm[]
+    isDeleted Boolean @default(false)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -80,6 +80,8 @@ model PaymentMethod {
 
     title   String
     logoUrl String
+
+    isDeleted Boolean @default(false)
 
     paymentsOnFirm Firm[] @relation("PaymentsOnFirm")
     payoutsOnFirm  Firm[] @relation("PayoutsOnFirm")
@@ -93,6 +95,7 @@ model Commission {
 
     title       String
     description String
+    isDeleted   Boolean @default(false)
 
     firms Firm[]
 
