@@ -144,6 +144,7 @@ const multerDataParser = (
         // SINGLE FILE
         if (fieldType === "single") {
           const opt = options as SingleUploadOptions;
+          console.log(req.file);
           if (opt?.isRequired && !req.file) {
             throw new Error(`File '${fieldName}' is required.`);
           }

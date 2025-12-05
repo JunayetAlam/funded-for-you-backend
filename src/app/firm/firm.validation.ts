@@ -3,75 +3,54 @@ import z from "zod";
 
 const LeverageSchema = z.array(
   z.object({
-    asset: z.string("Asset cannot be empty").min(1, "Asset cannot be empty"),
-    instantLeverage: z
-      .number("Instant leverage is required")
-      .int("Instant leverage must be an integer")
-      .min(0)
-      .optional(),
-    firstStepLeverage: z
-      .number("First step leverage is required")
-      .int("First step leverage must be an integer")
-      .min(0)
-      .optional(),
-    secondStepLeverage: z
-      .number("Second step leverage is required")
-      .int("Second step leverage must be an integer")
-      .min(0)
-      .optional(),
-    thirdStepLeverage: z
-      .number("Third step leverage is required")
-      .int("Third step leverage must be an integer")
-      .min(0)
-      .optional(),
+    id: z.string().optional(),
+    assets: z.string().min(1),
+    instantMin: z.number().int().min(0).optional(),
+    instantLimit: z.number().int().min(0).optional(),
+
+    step1Min: z.number().int().min(0).optional(),
+    step1Limit: z.number().int().min(0).optional(),
+
+    step2Min: z.number().int().min(0).optional(),
+    step2Limit: z.number().int().min(0).optional(),
+
+    step3Min: z.number().int().min(0).optional(),
+    step3Limit: z.number().int().min(0).optional(),
+
+    step4Min: z.number().int().min(0).optional(),
+    step4Limit: z.number().int().min(0).optional(),
+    commission: z.string().optional(),
   })
 );
 
-// Helper for string arrays with validation
-const stringArray = (fieldName: string) =>
-  z.array(
-    z
-      .string(`${fieldName} cannot be empty`)
-      .min(1, `${fieldName} cannot be empty`)
-  );
+const stringArray = () => z.array(z.string().min(1));
 
-// Create Firm validation schema
 const createFirm = z.object({
   body: z
     .object({
       firmType: z.enum(FirmTypeEnum),
-      title: z.string("Title is required").min(1, "Title cannot be empty"),
-      yearsInOperation: z
-        .number("Years in operation is required")
-        .int("Years in operation must be an integer")
-        .min(0, "Years in operation cannot be negative"),
+      title: z.string().min(1),
+      yearsInOperation: z.number().int().min(0),
       dateEstablished: z.coerce.date().optional(),
-      ceo: z
-        .string("CEO name cannot be empty")
-        .min(1, "CEO name cannot be empty")
-        .optional(),
+      ceo: z.string().min(1).optional(),
       hidden: z.boolean().optional(),
-      brokers: stringArray("Broker"),
-      platforms: stringArray("Platform"),
-      paymentMethods: stringArray("Payment method"),
-      payoutMethods: stringArray("Payout method"),
-      restrictedCountries: stringArray("Restricted country"),
-      countries: stringArray("Country"),
-      typeOfInstruments: stringArray("Instrument type"),
-      commissions: stringArray("Commission"),
-      firmRules: stringArray("Firm rule"),
-      offers: stringArray("Offer"),
-      affiliateLink: z
-        .string("Affiliate link cannot be empty")
-        .min(1, "Affiliate link cannot be empty"),
-      maxAllocation: z
-        .number("Max allocation cannot be empty")
-        .min(1, "Max allocation cannot be empty"),
-      country: z
-        .string("Country cannot be empty")
-        .min(1, "Country cannot be empty"),
+      brokers: stringArray(),
+      platforms: stringArray(),
+      paymentMethods: stringArray(),
+      payoutMethods: stringArray(),
+      restrictedCountries: stringArray(),
+      countries: stringArray(),
+      typeOfInstruments: stringArray(),
+      firmRules: z.string(),
+      payoutPolicy: z.string(),
+      consistencyRules: z.string(),
+      affiliateLink: z.string().min(1),
+      maxAllocation: z.number().min(1),
+      country: z.string().min(1),
       programTypes: z.array(z.enum(StepsEnum)),
-      leverage: LeverageSchema.default([]).optional(),
+      leverages: LeverageSchema.default([]).optional(),
+      drawDowns: stringArray().optional(),
+      otherFeatures: stringArray().optional(),
       offerPercentage: z.number().optional(),
       offerCode: z.string().optional(),
       isPopular: z.boolean().optional(),
@@ -79,51 +58,34 @@ const createFirm = z.object({
     .strict(),
 });
 
-// Update Firm validation schema
 const updateFirm = z.object({
   params: z.object({
-    firmId: z.string("Firm ID is required").min(1, "Firm ID cannot be empty"),
+    firmId: z.string().min(1),
   }),
   body: z
     .object({
-      title: z
-        .string("Title cannot be empty")
-        .min(1, "Title cannot be empty")
-        .optional(),
-      yearsInOperation: z
-        .number()
-        .int("Years in operation must be an integer")
-        .min(0, "Years in operation cannot be negative")
-        .optional(),
+      title: z.string().min(1).optional(),
+      yearsInOperation: z.number().int().min(0).optional(),
       dateEstablished: z.coerce.date().optional(),
-      ceo: z
-        .string("CEO name cannot be empty")
-        .min(1, "CEO name cannot be empty")
-        .optional(),
+      ceo: z.string().min(1).optional(),
       hidden: z.boolean().optional(),
-      assets: stringArray("Asset").optional(),
-      brokers: stringArray("Broker").optional(),
-      platforms: stringArray("Platform").optional(),
-      paymentMethods: stringArray("Payment method").optional(),
-      payoutMethods: stringArray("Payout method").optional(),
-      restrictedCountries: stringArray("Restricted country").optional(),
-      countries: stringArray("Country").optional(),
-      typeOfInstruments: stringArray("Instrument type").optional(),
-      commissions: stringArray("Commission").optional(),
-      firmRules: stringArray("Firm rule").optional(),
-      offers: stringArray("Offer").optional(),
-      affiliateLink: z
-        .string("Affiliate link cannot be empty")
-        .min(1, "Affiliate link cannot be empty")
-        .optional(),
-      maxAllocation: z
-        .number("Max allocation cannot be empty")
-        .min(1, "Max allocation cannot be empty")
-        .optional(),
-      country: z
-        .string("Country cannot be empty")
-        .min(1, "Country cannot be empty")
-        .optional(),
+      assets: stringArray().optional(),
+      brokers: stringArray().optional(),
+      platforms: stringArray().optional(),
+      paymentMethods: stringArray().optional(),
+      payoutMethods: stringArray().optional(),
+      restrictedCountries: stringArray().optional(),
+      countries: stringArray().optional(),
+      typeOfInstruments: stringArray().optional(),
+      firmRules: z.string(),
+      payoutPolicy: z.string(),
+      drawDowns: stringArray().optional(),
+      otherFeatures: stringArray().optional(),
+      leverages: LeverageSchema.optional(),
+      consistencyRules: z.string(),
+      affiliateLink: z.string().min(1).optional(),
+      maxAllocation: z.number().min(1).optional(),
+      country: z.string().min(1).optional(),
       programTypes: z.array(z.enum(StepsEnum)).optional(),
       offerPercentage: z.number().optional(),
       offerCode: z.string().optional(),
@@ -132,7 +94,6 @@ const updateFirm = z.object({
     .strict(),
 });
 
-// Delete Firm validation schema
 const deleteFirm = z.object({
   body: z
     .object({
@@ -147,7 +108,6 @@ export const FirmValidation = {
   deleteFirm,
 };
 
-// TypeScript types
 export type CreateFirm = z.infer<typeof createFirm>;
 export type UpdateFirm = z.infer<typeof updateFirm>;
 export type DeleteFirm = z.infer<typeof deleteFirm>;

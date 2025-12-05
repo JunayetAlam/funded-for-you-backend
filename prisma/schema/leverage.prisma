@@ -1,0 +1,26 @@
+model Leverage {
+    id String @id @default(uuid())
+
+    assets     String
+    firm       Firm   @relation(fields: [firmId], references: [id])
+    firmId     String
+    commission String @default("")
+
+    step1Min   Int?
+    step1Limit Int?
+
+    step2Min   Int?
+    step2Limit Int?
+
+    step3Min   Int?
+    step3Limit Int?
+
+    step4Min   Int?
+    step4Limit Int?
+
+    instantMin   Int?
+    instantLimit Int?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}

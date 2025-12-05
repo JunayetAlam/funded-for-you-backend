@@ -9,6 +9,7 @@ import {
 import { generatePropFirmSlug } from "@/utils/utils";
 import { FirmParams } from "./firm.interface";
 import { CreateFirm, UpdateFirm } from "./firm.validation";
+import { lexicalToHtml } from "./firm.utils";
 
 const getAllFirms = async (query: FirmParams) => {
   console.log(query);
@@ -42,6 +43,8 @@ const getAllFirms = async (query: FirmParams) => {
       maxAllocation: true,
       country: true,
       offerCode: true,
+      drawDowns: true,
+      otherFeatures: true,
       leverages: {
         select: {
           assets: true,
@@ -69,7 +72,9 @@ const createFirm = async (
   payload.logoUrl = await uploadToCloudStorage(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
-
+  const payoutPolicy = lexicalToHtml(payload.payoutPolicy);
+  const firmRules = lexicalToHtml(payload.firmRules);
+  const consistencyRules = lexicalToHtml(payload.consistencyRules);
   const firm = await prisma.firm.create({
     data: {
       ...payload,
@@ -85,31 +90,34 @@ const createFirm = async (
       payoutMethods: {
         connect: payload.payoutMethods.map((pmId) => ({ id: pmId })),
       },
-      commissions: {
-        connect: payload.commissions.map((commissionId) => ({
-          id: commissionId,
-        })),
-      },
-      firmRules: {
-        connect: payload.firmRules.map((ruleId) => ({ id: ruleId })),
-      },
+
       offers: {
         connect: [],
       },
       leverages: {
         createMany: {
-          data: (payload?.leverage ?? []).map((leverage) => ({
-            assets: leverage.asset,
-            firstStepLeverage: leverage.firstStepLeverage,
-            secondStepLeverage: leverage.secondStepLeverage,
-            thirdStepLeverage: leverage.thirdStepLeverage,
+          data: (payload?.leverages ?? []).map((leverage) => ({
+            assets: leverage.assets,
+            commission: leverage.commission,
+            instantMin: leverage.instantMin,
+            instantLimit: leverage.instantLimit,
+            step1Min: leverage.step1Min,
+            step1Limit: leverage.step1Limit,
+            step2Min: leverage.step2Min,
+            step2Limit: leverage.step2Limit,
+            step3Min: leverage.step3Min,
+            step3Limit: leverage.step3Limit,
+            step4Min: leverage.step4Min,
+            step4Limit: leverage.step4Limit,
           })),
         },
       },
       logoUrl: payload.logoUrl || "",
       slug,
       affiliateLink: payload.affiliateLink || "",
-      instrumentType: payload.typeOfInstruments,
+      payoutPolicy,
+      firmRules,
+      consistencyRules,
     },
   });
 
@@ -121,7 +129,10 @@ const updatePropFirm = async (
   payload: UpdateFirm["body"] & { logoUrl?: string; slug?: string },
   logoFile?: Express.Multer.File
 ) => {
-  const existedFirm = await prisma.firm.findUnique({ where: { id: firmId } });
+  const existedFirm = await prisma.firm.findUnique({
+    where: { id: firmId },
+    include: { leverages: true },
+  });
   if (!existedFirm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
 
   // Upload new logo if provided
@@ -135,7 +146,68 @@ const updatePropFirm = async (
   if (payload.title && payload.title !== existedFirm.title) {
     payload.slug = await generatePropFirmSlug(payload.title);
   }
+  if (payload.payoutPolicy) {
+    payload.payoutPolicy = lexicalToHtml(payload.payoutPolicy);
+  }
+  if (payload.firmRules) {
+    payload.firmRules = lexicalToHtml(payload.firmRules);
+  }
+  if (payload.consistencyRules) {
+    payload.consistencyRules = lexicalToHtml(payload.consistencyRules);
+  }
 
+  if (payload.leverages) {
+    const deletedLeverages = existedFirm.leverages.filter(
+      (leverage) => !(payload.leverages || []).some((l) => l.id === leverage.id)
+    );
+    const deletedLeveragesIds = deletedLeverages.map((leverage) => leverage.id);
+    await prisma.leverage.deleteMany({
+      where: {
+        id: {
+          in: deletedLeveragesIds,
+        },
+      },
+    });
+    payload.leverages.forEach(async (leverage) => {
+      if (leverage.id) {
+        await prisma.leverage.update({
+          where: { id: leverage.id },
+          data: {
+            assets: leverage.assets,
+            commission: leverage.commission,
+            instantMin: leverage.instantMin,
+            instantLimit: leverage.instantLimit,
+            step1Min: leverage.step1Min,
+            step1Limit: leverage.step1Limit,
+            step2Min: leverage.step2Min,
+            step2Limit: leverage.step2Limit,
+            step3Min: leverage.step3Min,
+            step3Limit: leverage.step3Limit,
+            step4Min: leverage.step4Min,
+            step4Limit: leverage.step4Limit,
+          },
+        });
+      } else {
+        await prisma.leverage.create({
+          data: {
+            assets: leverage.assets,
+            firmId: firmId,
+            commission: leverage.commission,
+            instantMin: leverage.instantMin,
+            instantLimit: leverage.instantLimit,
+            step1Min: leverage.step1Min,
+            step1Limit: leverage.step1Limit,
+            step2Min: leverage.step2Min,
+            step2Limit: leverage.step2Limit,
+            step3Min: leverage.step3Min,
+            step3Limit: leverage.step3Limit,
+            step4Min: leverage.step4Min,
+            step4Limit: leverage.step4Limit,
+          },
+        });
+      }
+    });
+  }
   // Build update data
   const data: any = {
     title: payload.title,
@@ -173,24 +245,9 @@ const updatePropFirm = async (
       connect: payload.payoutMethods.map((id) => ({ id })),
     };
 
-  if (payload.commissions)
-    data.commissions = {
-      set: [],
-      connect: payload.commissions.map((id) => ({ id })),
-    };
-
-  if (payload.firmRules)
-    data.firmRules = {
-      set: [],
-      connect: payload.firmRules.map((id) => ({ id })),
-    };
-
-  if (payload.offers)
-    data.offers = { set: [], connect: payload.offers.map((id) => ({ id })) };
-
   if (payload.assets)
     data.leverages = {
-      create: payload.assets.map((asset) => ({ assets: asset })),
+      createMany: payload.assets.map((assets) => ({ assets: assets })),
     };
 
   // Perform update
@@ -226,9 +283,8 @@ const getSingleFirm = async (firmId: string) => {
       maxAllocation: true,
       country: true,
       firmRules: true,
-      commissions: true,
-      instrumentType: true,
-      privacyPolicy: true,
+      payoutPolicy: true,
+      consistencyRules: true,
       firmType: true,
       offerCode: true,
       isPopular: true,
@@ -236,6 +292,8 @@ const getSingleFirm = async (firmId: string) => {
       spreads: true,
       programTypes: true,
       paymentMethods: true,
+      drawDowns: true,
+      otherFeatures: true,
       offers: {
         where: {
           isDeleted: false,
@@ -249,7 +307,6 @@ const getSingleFirm = async (firmId: string) => {
 
   const formattedData = {
     ...firm,
-    assets: firm?.leverages?.map((lev: any) => lev.assets),
   };
 
   return formattedData;

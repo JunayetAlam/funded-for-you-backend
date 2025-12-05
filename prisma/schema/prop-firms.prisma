@@ -28,20 +28,23 @@ model Firm {
     restrictedCountries String[]
     countries           String[]
     typeOfInstruments   String[]
-    commissions         Commission[]
-    firmRules           FirmRule[]
-    offers              Offer[]
-    spreads             Spread[]
-    leverages           Leverage[]
-    challenges          Challenge[]
-    bestSeller          BestSeller?
-    maxAllocation       Int             @default(0)
+    drawDowns           String[]
+    otherFeatures       String[]
 
-    createdAt      DateTime        @default(now())
-    updatedAt      DateTime        @updatedAt
-    announcements  Announcements[]
-    instrumentType String[]
-    privacyPolicy  String          @default("")
+    offers        Offer[]
+    spreads       Spread[]
+    leverages     Leverage[]
+    challenges    Challenge[]
+    bestSeller    BestSeller?
+    maxAllocation Int         @default(0)
+
+    createdAt     DateTime        @default(now())
+    updatedAt     DateTime        @updatedAt
+    announcements Announcements[]
+
+    firmRules        String @default("")
+    payoutPolicy     String @default("")
+    consistencyRules String @default("")
 
     offerPercentage Float?
     offerCode       String? @default("")
@@ -90,32 +93,6 @@ model PaymentMethod {
     updatedAt DateTime @updatedAt
 }
 
-model Commission {
-    id String @id @default(uuid())
-
-    title       String
-    description String
-    isDeleted   Boolean @default(false)
-
-    firms Firm[]
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
-
-model FirmRule {
-    id String @id @default(uuid())
-
-    firmId String
-    firm   Firm   @relation(fields: [firmId], references: [id], onDelete: Cascade)
-
-    title       String
-    description String
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
-
 model Announcements {
     id String @id @default(uuid())
 
@@ -127,22 +104,6 @@ model Announcements {
 
     firmId String
     firm   Firm   @relation(fields: [firmId], references: [id])
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
-
-model Leverage {
-    id String @id @default(uuid())
-
-    assets String
-    firm   Firm   @relation(fields: [firmId], references: [id])
-    firmId String
-
-    instantLeverage    Int?
-    firstStepLeverage  Int?
-    secondStepLeverage Int?
-    thirdStepLeverage  Int?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
