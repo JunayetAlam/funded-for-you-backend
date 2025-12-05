@@ -6,7 +6,7 @@ const createAnnouncement = z.object({
     description: z.string().min(4),
     date: z.string(),
     redirectUrl: z.url().optional(),
-    firmId: z.uuid(),
+    firmId: z.string(),
   }),
 });
 

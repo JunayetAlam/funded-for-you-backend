@@ -31,7 +31,23 @@ export const createAnnouncement = catchAsync(async (req, res) => {
   });
 });
 
+const updateAnnouncement = catchAsync(async (req, res) => {
+  const data = await AnnouncementsService.updateAnnouncement(
+    req.params.announcementId,
+    req.body,
+    req.file
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Announcement updated successfully",
+    data,
+  });
+});
+
 export const AnnouncementsController = {
   getAllAnnouncementsForFirm,
   createAnnouncement,
+  updateAnnouncement,
 };

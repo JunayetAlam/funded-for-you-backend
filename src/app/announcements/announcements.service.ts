@@ -1,10 +1,17 @@
 import { prisma } from "@/db";
 import QueryBuilder from "@/helpers/prisma/query-builder";
 import { uploadToCloudStorage } from "@/lib/uploadFileToStorage";
-import { CreateAnnouncementInput } from "./announcements.validation";
+import {
+  CreateAnnouncementInput,
+  UpdateAnnouncementInput,
+} from "./announcements.validation";
 
 const getAllAnnouncementsForFirm = async (firmId: string, query: any) => {
-  query.firmId = firmId;
+  const firm = await prisma.firm.findUnique({
+    where: { slug: firmId },
+  });
+
+  query.firmId = firm?.id;
 
   const announcementQuery = new QueryBuilder(prisma.announcements, query);
 
@@ -26,11 +33,32 @@ const createAnnouncement = async (
   thumbnailFile: Express.Multer.File
 ) => {
   payload.thumbnailUrl = await uploadToCloudStorage(thumbnailFile);
+  const firm = await prisma.firm.findUnique({
+    where: { slug: payload.firmId },
+  });
 
   const announcement = await prisma.announcements.create({
     data: {
       ...payload,
+      firmId: firm?.id!,
     },
+  });
+
+  return { announcement };
+};
+
+const updateAnnouncement = async (
+  announcementId: string,
+  payload: UpdateAnnouncementInput["body"] & { thumbnailUrl?: string },
+  thumbnailFile?: Express.Multer.File
+) => {
+  if (thumbnailFile) {
+    payload.thumbnailUrl = await uploadToCloudStorage(thumbnailFile);
+  }
+
+  const announcement = await prisma.announcements.update({
+    where: { id: announcementId },
+    data: payload,
   });
 
   return { announcement };
@@ -38,5 +66,6 @@ const createAnnouncement = async (
 
 export const AnnouncementsService = {
   createAnnouncement,
+  updateAnnouncement,
   getAllAnnouncementsForFirm,
 };

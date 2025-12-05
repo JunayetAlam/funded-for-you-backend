@@ -20,4 +20,15 @@ router.post(
   AnnouncementsController.createAnnouncement
 );
 
+router.patch(
+  "/:announcementId",
+  authorize("SUPER_ADMIN"),
+  uploadMiddleware.single("thumbnail", {
+    isRequired: false,
+    allowedFileTypes: ["image/*"],
+  }),
+  validateRequest(AnnouncementsValidation.updateAnnouncement),
+  AnnouncementsController.updateAnnouncement
+);
+
 export const AnnouncementsRoutes = router;
