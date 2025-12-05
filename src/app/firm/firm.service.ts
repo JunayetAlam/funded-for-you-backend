@@ -302,11 +302,29 @@ const getSingleFirm = async (firmId: string) => {
           createdAt: "desc",
         },
       },
+      _count: {
+        select: {
+          challenges: {
+            where: {
+              isDeleted: false,
+            },
+          },
+          announcements: true,
+        },
+      },
     },
   });
 
+  if (!firm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
+
   const formattedData = {
     ...firm,
+    count: {
+      challenges: firm._count.challenges,
+      announcements: firm._count.announcements,
+      offers: firm.offers.length,
+    },
+    _count: undefined,
   };
 
   return formattedData;
