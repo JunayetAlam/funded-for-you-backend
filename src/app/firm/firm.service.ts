@@ -12,8 +12,6 @@ import { CreateFirm, UpdateFirm } from "./firm.validation";
 import { lexicalToHtml } from "./firm.utils";
 
 const getAllFirms = async (query: FirmParams) => {
-  console.log(query);
-
   if (query.category === "POPULAR") {
     query.isPopular = true;
   } else if (query.category === "NEW") {
@@ -27,24 +25,24 @@ const getAllFirms = async (query: FirmParams) => {
     .search(["title", "ceo"])
     .customFields({
       id: true,
-      affiliateLink: true,
       title: true,
       logoUrl: true,
       slug: true,
-      ceo: true,
-      firmType: true,
-      dateEstablished: true,
       offerPercentage: true,
       yearsInOperation: true,
-      brokers: true,
-      isPopular: true,
-      platforms: true,
-      typeOfInstruments: true,
+      platforms: {
+        where: {
+          isDeleted: false,
+        },
+        select: {
+          id: true,
+          logoUrl: true,
+          title: true,
+        },
+      },
       maxAllocation: true,
       country: true,
       offerCode: true,
-      drawDowns: true,
-      otherFeatures: true,
       leverages: {
         select: {
           assets: true,
@@ -59,9 +57,7 @@ const getAllFirms = async (query: FirmParams) => {
 
   const formattedData = data.map((firm: any) => ({
     ...firm,
-    assets: firm?.leverages?.map((lev: any) => lev.assets),
   }));
-
   return { data: formattedData, meta };
 };
 
@@ -208,20 +204,9 @@ const updatePropFirm = async (
       }
     });
   }
+  delete payload.leverages;
   // Build update data
-  const data: any = {
-    title: payload.title,
-    yearsInOperation: payload.yearsInOperation,
-    dateEstablished: payload.dateEstablished,
-    ceo: payload.ceo,
-    hidden: payload.hidden,
-    logoUrl: payload.logoUrl,
-    affiliateLink: payload.affiliateLink,
-    slug: payload.slug,
-    restrictedCountries: payload.restrictedCountries,
-    countries: payload.countries,
-    typeOfInstruments: payload.typeOfInstruments,
-  };
+  const data: any = payload;
 
   // Relational fields
   if (payload.brokers)
@@ -244,12 +229,6 @@ const updatePropFirm = async (
       set: [],
       connect: payload.payoutMethods.map((id) => ({ id })),
     };
-
-  if (payload.assets)
-    data.leverages = {
-      createMany: payload.assets.map((assets) => ({ assets: assets })),
-    };
-
   // Perform update
   const updatedFirm = await prisma.firm.update({
     where: { id: firmId },

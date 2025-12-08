@@ -23,6 +23,8 @@ class QueryBuilder<
   // Search
   search(searchableFields: string[]) {
     const q = this.query.searchTerm as string;
+    console.log(q);
+
     if (q) {
       this.prismaQuery.where = {
         ...this.prismaQuery.where,
@@ -31,14 +33,23 @@ class QueryBuilder<
             const [parentField, childField] = field.split(".");
             return {
               [parentField]: {
-                [childField]: { search: q },
+                [childField]: {
+                  contains: q, // Use contains instead of search
+                  mode: "insensitive", // Case-insensitive search
+                },
               },
             };
           }
-          return { [field]: { search: q } };
+          return {
+            [field]: {
+              contains: q,
+              mode: "insensitive",
+            },
+          };
         }),
       };
     }
+
     return this;
   }
 
