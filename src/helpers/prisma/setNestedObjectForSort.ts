@@ -13,6 +13,5 @@ export function makeNestedObject(path: string, value: any): object {
       current = current[key];
     }
   }
-  console.log(result);
   return result;
 }

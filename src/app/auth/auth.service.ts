@@ -416,8 +416,6 @@ const refreshAccessToken = async (token: string) => {
     where: { token },
   });
 
-  console.log({ storedToken });
-
   if (
     !storedToken ||
     storedToken.revoked ||

@@ -29,7 +29,6 @@ export const requestLogger = (
   if (req.params && Object.keys(req.params).length > 0)
     requestDetails.params = req.params;
 
-  console.log("");
   // Log request and combined details
   logger.warning(`${req.method} || Body: ${req.body}`, { type: "REQUEST" });
 
@@ -46,7 +45,6 @@ export const requestLogger = (
     else if (statusCode >= 400) logType = "warning";
     else if (statusCode >= 200) logType = "success";
 
-    console.log("");
     logger[logType](`${statusCode} → ${req.originalUrl} (${duration} ms)`, {
       type: "RESPONSE",
     });

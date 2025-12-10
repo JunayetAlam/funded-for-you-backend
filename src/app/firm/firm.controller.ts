@@ -18,7 +18,6 @@ const getSingleFirm = catchAsync(async (req, res) => {
 
 const createFirm = catchAsync(async (req, res) => {
   const logoFile = req.file as Express.Multer.File;
-  console.log(logoFile);
   const data = await FirmService.createFirm(req.body, logoFile);
 
   sendResponse(res, {

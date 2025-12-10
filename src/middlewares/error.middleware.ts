@@ -50,7 +50,6 @@ const errorMiddleware = (
     message = `Missing value: field ${err.meta?.field_name} cannot be null.`;
     errorDetails = { code: err.code, field: err.meta?.field_name };
   } else if (err?.code === "P2025") {
-    console.log(err);
     statusCode = 404;
     message = `${err?.meta?.modelName} Not Found!!`;
     errorDetails = { code: err.code, cause: err.meta?.cause };
@@ -127,7 +126,6 @@ const errorMiddleware = (
   });
 
   // Log detailed error info
-  // console.log(errorDetails);
 };
 
 export default errorMiddleware;

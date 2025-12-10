@@ -110,8 +110,6 @@ const updatePaymentMethod = async (
     );
   }
 
-  console.log({ paymentMethodData: paymentMethodData.logoUrl });
-
   const updatedData = await prisma.paymentMethod.update({
     where: {
       id: paymentMethodId,

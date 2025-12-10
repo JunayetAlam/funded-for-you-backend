@@ -55,7 +55,6 @@ export const uploadToCloudStorage = async <T extends MulterFile | MulterFile[]>(
         `${process.env.DO_SPACE_ENDPOINT}/${process.env.DO_SPACE_BUCKET}/${key}`
       );
     } catch (error) {
-      console.log({ error });
       console.error(`Error uploading file: ${file?.originalname}`, error);
       throw new Error(`Failed to upload file: ${file?.originalname}`);
     }

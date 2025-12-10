@@ -52,7 +52,6 @@ const getSingleSymbol = catchAsync(async (req, res) => {
 const updateSymbol = catchAsync(async (req, res) => {
   const data: Partial<Symbol> = req.body;
   const id = req.params.id;
-  console.log(data, id);
   const result = await prisma.symbol.update({
     where: {
       id,

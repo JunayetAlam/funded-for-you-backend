@@ -23,7 +23,6 @@ class QueryBuilder<
   // Search
   search(searchableFields: string[]) {
     const q = this.query.searchTerm as string;
-    console.log(q);
 
     if (q) {
       this.prismaQuery.where = {
@@ -78,7 +77,6 @@ class QueryBuilder<
         wrapIfLogical(item[0], item[1])
       )
     );
-    console.log(JSON.stringify(newFormatedFilters));
     this.prismaQuery.where = {
       ...this.prismaQuery.where,
       ...newFormatedFilters,

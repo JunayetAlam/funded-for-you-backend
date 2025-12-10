@@ -108,7 +108,6 @@ const updateBestSeller = catchAsync(async (req, res) => {
 const handleChangeIndexOfWeeklyBestSeller = catchAsync(async (req, res) => {
   const id = req.params.id;
   const newRank = req.body.index;
-  console.log(newRank);
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.bestSeller.findUniqueOrThrow({
       where: { id },

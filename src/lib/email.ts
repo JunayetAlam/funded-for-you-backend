@@ -22,6 +22,5 @@ export const sendEmail = async (
       text: "",
       html: body.html,
     });
-    console.log(result);
   } catch (error) {}
 };

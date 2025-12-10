@@ -29,7 +29,6 @@ const createOffer = catchAsync(async (req, res) => {
 const updateOffer = catchAsync(async (req, res) => {
   const data: Offer = req.body;
   const id = req.params.id;
-  console.log({ data, id });
   if (data.firmId) {
     await prisma.firm.findUniqueOrThrow({
       where: {

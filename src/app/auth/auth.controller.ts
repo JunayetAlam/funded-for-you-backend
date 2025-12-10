@@ -26,10 +26,6 @@ const login = catchAsync(async (req, res) => {
   const clientType = ((req.headers["x-client-type"] as string) ||
     "WEB") as ClientTypeEnum;
 
-  console.log(clientType);
-
-  console.log({ clientType });
-
   const result = await AuthServices.login(email, password);
 
   if (clientType === "WEB") {
@@ -61,8 +57,6 @@ const loginAdmin = catchAsync(async (req, res) => {
   const { email, password } = req.body;
   const clientType = ((req.headers["x-client-type"] as string) ||
     "WEB") as ClientTypeEnum;
-
-  console.log({ clientType });
 
   const result = await AuthServices.loginAdmin(email, password);
 
