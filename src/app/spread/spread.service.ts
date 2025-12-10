@@ -89,7 +89,7 @@ const deleteSpread = catchAsync(async (req, res) => {
 
 const getAllFirmsAndSpread = catchAsync(async (req, res) => {
   const query: Record<string, unknown> = req.query;
-
+  query.isDeleted = false;
   const spreadQuery = new QueryBuilder(prisma.spread, query);
   const result = await spreadQuery
     .search(["firm.title", "platform.title"])
