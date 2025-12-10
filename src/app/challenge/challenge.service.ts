@@ -50,7 +50,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
   query.isDeleted = false;
   const firmQuery = new QueryBuilder(prisma.challenge, query);
   const result = await firmQuery
-    .search(["id", "title", "firm"])
+    .search(["id", "title", "firm", "affiliateLink"])
     .customFields({
       id: true,
       accountSize: true,
@@ -64,6 +64,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
       minTradingDays: true,
       newsTrading: true,
       overnightHolding: true,
+      affiliateLink: true,
       payoutFrequency: true,
       profitSplit: true,
       price: true,
@@ -116,6 +117,7 @@ const getSingleChallenge = catchAsync(async (req, res) => {
       copyTrading: true,
       createdAt: true,
       dailyLoss: true,
+      affiliateLink: true,
       EAs: true,
       maxLeverage: true,
       maxLoss: true,

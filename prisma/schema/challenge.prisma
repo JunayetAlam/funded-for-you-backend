@@ -3,6 +3,7 @@ model Challenge {
     firmId          String
     firm            Firm          @relation(fields: [firmId], references: [id])
     title           String
+    affiliateLink   String        @default("")
     resetType       String
     accountSize     Float
     steps           StepsEnum
