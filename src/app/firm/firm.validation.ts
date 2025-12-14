@@ -23,6 +23,40 @@ const LeverageSchema = z.array(
   })
 );
 
+const accountSizes = z.array(
+  z.object({
+    id: z.string().optional(),
+    type: z.string().min(1),
+    min: z.number().int().min(0),
+    max: z.number().int().min(0),
+  })
+);
+
+const dailyMaxLoss = z.array(
+  z.object({
+    id: z.string().optional(),
+    type: z.string().min(1),
+    dailyLoss: z.number().int().min(0),
+    maxLoss: z.number().int().min(0),
+  })
+);
+
+const minimumTradingDays = z.array(
+  z.object({
+    id: z.string().optional(),
+    type: z.string().min(1),
+    days: z.number().int().min(0),
+  })
+);
+
+const scaleupPlans = z.array(
+  z.object({
+    id: z.string().optional(),
+    type: z.string().min(1),
+    rules: z.string(),
+  })
+);
+
 const stringArray = () => z.array(z.string().min(1));
 
 const createFirm = z.object({
@@ -41,7 +75,6 @@ const createFirm = z.object({
       restrictedCountries: stringArray(),
       countries: stringArray(),
       typeOfInstruments: stringArray(),
-      firmRules: z.string(),
       payoutPolicy: z.string(),
       consistencyRules: z.string(),
       affiliateLink: z.string().min(1),
@@ -54,6 +87,24 @@ const createFirm = z.object({
       offerPercentage: z.number().optional(),
       offerCode: z.string().optional(),
       isPopular: z.boolean().optional(),
+
+      accountSizes: accountSizes.optional(),
+      dailyMaxLoss: dailyMaxLoss.optional(),
+      minimumTradingDays: minimumTradingDays.optional(),
+      scaleupPlans: scaleupPlans.optional(),
+      allocationRules: z.string(),
+      newsTradingAllowedRules: z.string(),
+      newsTradingNotAllowedRules: z.string(),
+      overnightAndWeekendsHolding: z.string(),
+      copyTradingAllowedRules: z.string(),
+      copyTradingNotAllowedRules: z.string(),
+      expertsAllowedRules: z.string(),
+      expertsNotAllowedRules: z.string(),
+      riskManagement: z.string(),
+      vpnVps: z.string(),
+      profitShare: z.string(),
+      inactivityRules: z.string(),
+      prohibitedStrategies: z.string(),
     })
     .strict(),
 });
@@ -77,7 +128,6 @@ const updateFirm = z.object({
       restrictedCountries: stringArray().optional(),
       countries: stringArray().optional(),
       typeOfInstruments: stringArray().optional(),
-      firmRules: z.string(),
       payoutPolicy: z.string(),
       drawDowns: stringArray().optional(),
       otherFeatures: stringArray().optional(),
@@ -90,6 +140,24 @@ const updateFirm = z.object({
       offerPercentage: z.number().optional(),
       offerCode: z.string().optional(),
       isPopular: z.boolean().optional(),
+
+      accountSizes: accountSizes.optional(),
+      dailyMaxLoss: dailyMaxLoss.optional(),
+      minimumTradingDays: minimumTradingDays.optional(),
+      scaleupPlans: scaleupPlans.optional(),
+      allocationRules: z.string().optional(),
+      newsTradingAllowedRules: z.string().optional(),
+      newsTradingNotAllowedRules: z.string().optional(),
+      overnightAndWeekendsHolding: z.string().optional(),
+      copyTradingAllowedRules: z.string().optional(),
+      copyTradingNotAllowedRules: z.string().optional(),
+      expertsAllowedRules: z.string().optional(),
+      expertsNotAllowedRules: z.string().optional(),
+      riskManagement: z.string().optional(),
+      vpnVps: z.string().optional(),
+      profitShare: z.string().optional(),
+      inactivityRules: z.string().optional(),
+      prohibitedStrategies: z.string().optional(),
     })
     .strict(),
 });

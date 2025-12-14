@@ -69,8 +69,37 @@ const createFirm = async (
 
   const slug = await generatePropFirmSlug(payload.title);
   const payoutPolicy = lexicalToHtml(payload.payoutPolicy);
-  const firmRules = lexicalToHtml(payload.firmRules);
   const consistencyRules = lexicalToHtml(payload.consistencyRules);
+
+  const allocationRules = lexicalToHtml(payload.allocationRules);
+  const newsTradingAllowedRules = lexicalToHtml(
+    payload.newsTradingAllowedRules
+  );
+  const newsTradingNotAllowedRules = lexicalToHtml(
+    payload.newsTradingNotAllowedRules
+  );
+  const overnightAndWeekendsHolding = lexicalToHtml(
+    payload.overnightAndWeekendsHolding
+  );
+  const copyTradingAllowedRules = lexicalToHtml(
+    payload.copyTradingAllowedRules
+  );
+  const copyTradingNotAllowedRules = lexicalToHtml(
+    payload.copyTradingNotAllowedRules
+  );
+  const expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules);
+  const expertsNotAllowedRules = lexicalToHtml(payload.expertsNotAllowedRules);
+  const riskManagement = lexicalToHtml(payload.riskManagement);
+  const vpnVps = lexicalToHtml(payload.vpnVps);
+  const profitShare = lexicalToHtml(payload.profitShare);
+  const inactivityRules = lexicalToHtml(payload.inactivityRules);
+  const prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
+
+  const scaleupPlans = payload.scaleupPlans?.map((plan) => ({
+    ...plan,
+    rules: lexicalToHtml(plan.rules),
+  }));
+
   const firm = await prisma.firm.create({
     data: {
       ...payload,
@@ -112,8 +141,21 @@ const createFirm = async (
       slug,
       affiliateLink: payload.affiliateLink || "",
       payoutPolicy,
-      firmRules,
       consistencyRules,
+      allocationRules,
+      newsTradingAllowedRules,
+      newsTradingNotAllowedRules,
+      overnightAndWeekendsHolding,
+      copyTradingAllowedRules,
+      copyTradingNotAllowedRules,
+      expertsAllowedRules,
+      expertsNotAllowedRules,
+      riskManagement,
+      vpnVps,
+      profitShare,
+      inactivityRules,
+      prohibitedStrategies,
+      scaleupPlans,
     },
   });
 
@@ -145,11 +187,60 @@ const updatePropFirm = async (
   if (payload.payoutPolicy) {
     payload.payoutPolicy = lexicalToHtml(payload.payoutPolicy);
   }
-  if (payload.firmRules) {
-    payload.firmRules = lexicalToHtml(payload.firmRules);
-  }
   if (payload.consistencyRules) {
     payload.consistencyRules = lexicalToHtml(payload.consistencyRules);
+  }
+
+  if (payload.allocationRules) {
+    payload.allocationRules = lexicalToHtml(payload.allocationRules);
+  }
+  if (payload.newsTradingAllowedRules) {
+    payload.newsTradingAllowedRules = lexicalToHtml(
+      payload.newsTradingAllowedRules
+    );
+  }
+  if (payload.newsTradingNotAllowedRules) {
+    payload.newsTradingNotAllowedRules = lexicalToHtml(
+      payload.newsTradingNotAllowedRules
+    );
+  }
+  if (payload.overnightAndWeekendsHolding) {
+    payload.overnightAndWeekendsHolding = lexicalToHtml(
+      payload.overnightAndWeekendsHolding
+    );
+  }
+  if (payload.copyTradingAllowedRules) {
+    payload.copyTradingAllowedRules = lexicalToHtml(
+      payload.copyTradingAllowedRules
+    );
+  }
+  if (payload.copyTradingNotAllowedRules) {
+    payload.copyTradingNotAllowedRules = lexicalToHtml(
+      payload.copyTradingNotAllowedRules
+    );
+  }
+  if (payload.expertsAllowedRules) {
+    payload.expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules);
+  }
+  if (payload.expertsNotAllowedRules) {
+    payload.expertsNotAllowedRules = lexicalToHtml(
+      payload.expertsNotAllowedRules
+    );
+  }
+  if (payload.riskManagement) {
+    payload.riskManagement = lexicalToHtml(payload.riskManagement);
+  }
+  if (payload.vpnVps) {
+    payload.vpnVps = lexicalToHtml(payload.vpnVps);
+  }
+  if (payload.profitShare) {
+    payload.profitShare = lexicalToHtml(payload.profitShare);
+  }
+  if (payload.inactivityRules) {
+    payload.inactivityRules = lexicalToHtml(payload.inactivityRules);
+  }
+  if (payload.prohibitedStrategies) {
+    payload.prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
   }
 
   if (payload.leverages) {
@@ -229,6 +320,12 @@ const updatePropFirm = async (
       set: [],
       connect: payload.payoutMethods.map((id) => ({ id })),
     };
+
+  if (payload.scaleupPlans)
+    data.scaleupPlans = payload.scaleupPlans.map((plan) => ({
+      ...plan,
+      rules: lexicalToHtml(plan.rules),
+    }));
   // Perform update
   const updatedFirm = await prisma.firm.update({
     where: { id: firmId },
@@ -261,7 +358,6 @@ const getSingleFirm = async (firmId: string) => {
       leverages: true,
       maxAllocation: true,
       country: true,
-      firmRules: true,
       payoutPolicy: true,
       consistencyRules: true,
       firmType: true,
@@ -273,6 +369,24 @@ const getSingleFirm = async (firmId: string) => {
       paymentMethods: true,
       drawDowns: true,
       otherFeatures: true,
+      allocationRules: true,
+      newsTradingAllowedRules: true,
+      newsTradingNotAllowedRules: true,
+      overnightAndWeekendsHolding: true,
+      copyTradingAllowedRules: true,
+      copyTradingNotAllowedRules: true,
+      expertsAllowedRules: true,
+      expertsNotAllowedRules: true,
+      riskManagement: true,
+      vpnVps: true,
+      profitShare: true,
+      inactivityRules: true,
+      prohibitedStrategies: true,
+      accountSizes: true,
+      dailyMaxLoss: true,
+      minimumTradingDays: true,
+      scaleupPlans: true,
+
       offers: {
         where: {
           isDeleted: false,
