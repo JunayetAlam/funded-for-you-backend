@@ -335,7 +335,9 @@ const updatePropFirm = async (
   return updatedFirm;
 };
 
-const getSingleFirm = async (firmId: string) => {
+const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
+  const isHeader = query.header === "true" ? true : false;
+  const isFormData = query.formData === "true" ? true : false;
   const firm = await prisma.firm.findFirst({
     where: {
       OR: [{ id: firmId }, { slug: firmId }],
@@ -349,62 +351,74 @@ const getSingleFirm = async (firmId: string) => {
       ceo: true,
       dateEstablished: true,
       yearsInOperation: true,
-      brokers: true,
-      platforms: true,
-      payoutMethods: true,
-      offerPercentage: true,
-      typeOfInstruments: true,
-      countries: true,
-      leverages: true,
-      maxAllocation: true,
       country: true,
-      payoutPolicy: true,
-      consistencyRules: true,
-      firmType: true,
-      offerCode: true,
-      isPopular: true,
-      restrictedCountries: true,
-      spreads: true,
-      programTypes: true,
-      paymentMethods: true,
-      drawDowns: true,
-      otherFeatures: true,
-      allocationRules: true,
-      newsTradingAllowedRules: true,
-      newsTradingNotAllowedRules: true,
-      overnightAndWeekendsHolding: true,
-      copyTradingAllowedRules: true,
-      copyTradingNotAllowedRules: true,
-      expertsAllowedRules: true,
-      expertsNotAllowedRules: true,
-      riskManagement: true,
-      vpnVps: true,
-      profitShare: true,
-      inactivityRules: true,
-      prohibitedStrategies: true,
-      accountSizes: true,
-      dailyMaxLoss: true,
-      minimumTradingDays: true,
-      scaleupPlans: true,
-
-      offers: {
-        where: {
-          isDeleted: false,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-      },
-      _count: {
-        select: {
-          challenges: {
-            where: {
-              isDeleted: false,
+      ...(!isFormData && {
+        _count: {
+          select: {
+            challenges: {
+              where: {
+                isDeleted: false,
+              },
+            },
+            announcements: true,
+            offers: {
+              where: {
+                isDeleted: false,
+              },
             },
           },
-          announcements: true,
         },
-      },
+      }),
+
+      ...(!isHeader && {
+        brokers: true,
+        platforms: true,
+        payoutMethods: true,
+        offerPercentage: true,
+        typeOfInstruments: true,
+        countries: true,
+        leverages: true,
+        maxAllocation: true,
+        payoutPolicy: true,
+        consistencyRules: true,
+        firmType: true,
+        offerCode: true,
+        isPopular: true,
+        restrictedCountries: true,
+        spreads: true,
+        programTypes: true,
+        paymentMethods: true,
+        drawDowns: true,
+        otherFeatures: true,
+        allocationRules: true,
+        newsTradingAllowedRules: true,
+        newsTradingNotAllowedRules: true,
+        overnightAndWeekendsHolding: true,
+        copyTradingAllowedRules: true,
+        copyTradingNotAllowedRules: true,
+        expertsAllowedRules: true,
+        expertsNotAllowedRules: true,
+        riskManagement: true,
+        vpnVps: true,
+        profitShare: true,
+        inactivityRules: true,
+        prohibitedStrategies: true,
+        accountSizes: true,
+        dailyMaxLoss: true,
+        minimumTradingDays: true,
+        scaleupPlans: true,
+      }),
+      ...(!isFormData && {
+        offers: {
+          where: {
+            isDeleted: false,
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          take: 1,
+        },
+      }),
     },
   });
 
@@ -412,11 +426,13 @@ const getSingleFirm = async (firmId: string) => {
 
   const formattedData = {
     ...firm,
-    count: {
-      challenges: firm._count.challenges,
-      announcements: firm._count.announcements,
-      offers: firm.offers.length,
-    },
+    ...(!isFormData && {
+      count: {
+        challenges: firm._count.challenges,
+        announcements: firm._count.announcements,
+        offers: firm._count.offers,
+      },
+    }),
     _count: undefined,
   };
 

@@ -7,7 +7,7 @@ import { FirmService } from "./firm.service";
 const getSingleFirm = catchAsync(async (req, res) => {
   const { firmId } = req.params;
 
-  const data = await FirmService.getSingleFirm(firmId);
+  const data = await FirmService.getSingleFirm(firmId, req.query);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
