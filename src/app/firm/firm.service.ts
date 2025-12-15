@@ -12,6 +12,7 @@ import { CreateFirm, UpdateFirm } from "./firm.validation";
 import { lexicalToHtml } from "./firm.utils";
 
 const getAllFirms = async (query: FirmParams) => {
+  query.isDeleted = false;
   if (query.category === "POPULAR") {
     query.isPopular = true;
   } else if (query.category === "NEW") {
@@ -168,7 +169,7 @@ const updatePropFirm = async (
   logoFile?: Express.Multer.File
 ) => {
   const existedFirm = await prisma.firm.findUnique({
-    where: { id: firmId },
+    where: { id: firmId, isDeleted: false },
     include: { leverages: true },
   });
   if (!existedFirm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
@@ -341,6 +342,7 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
   const firm = await prisma.firm.findFirst({
     where: {
       OR: [{ id: firmId }, { slug: firmId }],
+      isDeleted: false,
     },
     select: {
       id: true,
@@ -439,9 +441,21 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
   return formattedData;
 };
 
+const deleteFirm = async (firmId: string) => {
+  const firm = await prisma.firm.update({
+    where: { id: firmId },
+    data: {
+      isDeleted: true,
+    },
+  });
+
+  return firm;
+};
+
 export const FirmService = {
   createFirm,
   getAllFirms,
   updatePropFirm,
   getSingleFirm,
+  deleteFirm,
 };

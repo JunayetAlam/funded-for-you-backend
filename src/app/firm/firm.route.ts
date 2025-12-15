@@ -32,4 +32,6 @@ router.patch(
   FirmController.updatePropFirm
 );
 
+router.delete("/:firmId", authorize("SUPER_ADMIN"), FirmController.deleteFirm);
+
 export const FirmRoutes = router;

@@ -50,9 +50,23 @@ const getAllFirms = catchAsync(async (req, res) => {
   });
 });
 
+const deleteFirm = catchAsync(async (req, res) => {
+  const { firmId } = req.params;
+
+  const data = await FirmService.deleteFirm(firmId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Firm deleted successfully",
+    data: data,
+  });
+});
+
 export const FirmController = {
   createFirm,
   getAllFirms,
   updatePropFirm,
   getSingleFirm,
+  deleteFirm,
 };
