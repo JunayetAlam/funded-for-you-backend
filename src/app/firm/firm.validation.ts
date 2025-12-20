@@ -20,13 +20,15 @@ const LeverageSchema = z.array(
     step4Min: z.number().int().min(0).optional(),
     step4Limit: z.number().int().min(0).optional(),
     commission: z.string().optional(),
+    commissionArabic: z.string().optional(),
   })
 );
 
 const accountSizes = z.array(
   z.object({
     id: z.string().optional(),
-    type: z.string().min(1),
+    type: z.string().optional(),
+    typeArabic: z.string().optional(),
     min: z.number().int().min(0),
     max: z.number().int().min(0),
   })
@@ -35,7 +37,8 @@ const accountSizes = z.array(
 const dailyMaxLoss = z.array(
   z.object({
     id: z.string().optional(),
-    type: z.string().min(1),
+    type: z.string().optional(),
+    typeArabic: z.string().optional(),
     dailyLoss: z.number().int().min(0),
     maxLoss: z.number().int().min(0),
   })
@@ -44,7 +47,8 @@ const dailyMaxLoss = z.array(
 const minimumTradingDays = z.array(
   z.object({
     id: z.string().optional(),
-    type: z.string().min(1),
+    type: z.string().optional(),
+    typeArabic: z.string().optional(),
     days: z.number().int().min(0),
   })
 );
@@ -52,8 +56,10 @@ const minimumTradingDays = z.array(
 const scaleupPlans = z.array(
   z.object({
     id: z.string().optional(),
-    type: z.string().min(1),
-    rules: z.string(),
+    type: z.string().optional(),
+    typeArabic: z.string().optional(),
+    rules: z.string().optional(),
+    rulesArabic: z.string().optional(),
   })
 );
 
@@ -75,8 +81,7 @@ const createFirm = z.object({
       restrictedCountries: stringArray(),
       countries: stringArray(),
       typeOfInstruments: stringArray(),
-      payoutPolicy: z.string(),
-      consistencyRules: z.string(),
+
       affiliateLink: z.string().min(1),
       maxAllocation: z.number().min(1),
       country: z.string().min(1),
@@ -92,19 +97,38 @@ const createFirm = z.object({
       dailyMaxLoss: dailyMaxLoss.optional(),
       minimumTradingDays: minimumTradingDays.optional(),
       scaleupPlans: scaleupPlans.optional(),
-      allocationRules: z.string(),
-      newsTradingAllowedRules: z.string(),
-      newsTradingNotAllowedRules: z.string(),
-      overnightAndWeekendsHolding: z.string(),
-      copyTradingAllowedRules: z.string(),
-      copyTradingNotAllowedRules: z.string(),
-      expertsAllowedRules: z.string(),
-      expertsNotAllowedRules: z.string(),
-      riskManagement: z.string(),
-      vpnVps: z.string(),
-      profitShare: z.string(),
-      inactivityRules: z.string(),
-      prohibitedStrategies: z.string(),
+
+      payoutPolicy: z.string().optional(),
+      consistencyRules: z.string().optional(),
+      allocationRules: z.string().optional(),
+      newsTradingAllowedRules: z.string().optional(),
+      newsTradingNotAllowedRules: z.string().optional(),
+      overnightAndWeekendsHolding: z.string().optional(),
+      copyTradingAllowedRules: z.string().optional(),
+      copyTradingNotAllowedRules: z.string().optional(),
+      expertsAllowedRules: z.string().optional(),
+      expertsNotAllowedRules: z.string().optional(),
+      riskManagement: z.string().optional(),
+      vpnVps: z.string().optional(),
+      profitShare: z.string().optional(),
+      inactivityRules: z.string().optional(),
+      prohibitedStrategies: z.string().optional(),
+
+      payoutPolicyArabic: z.string().optional(),
+      consistencyRulesArabic: z.string().optional(),
+      allocationRulesArabic: z.string().optional(),
+      newsTradingAllowedRulesArabic: z.string().optional(),
+      newsTradingNotAllowedRulesArabic: z.string().optional(),
+      overnightAndWeekendsHoldingArabic: z.string().optional(),
+      copyTradingAllowedRulesArabic: z.string().optional(),
+      copyTradingNotAllowedRulesArabic: z.string().optional(),
+      expertsAllowedRulesArabic: z.string().optional(),
+      expertsNotAllowedRulesArabic: z.string().optional(),
+      riskManagementArabic: z.string().optional(),
+      vpnVpsArabic: z.string().optional(),
+      profitShareArabic: z.string().optional(),
+      inactivityRulesArabic: z.string().optional(),
+      prohibitedStrategiesArabic: z.string().optional(),
     })
     .strict(),
 });
@@ -158,6 +182,22 @@ const updateFirm = z.object({
       profitShare: z.string().optional(),
       inactivityRules: z.string().optional(),
       prohibitedStrategies: z.string().optional(),
+
+      payoutPolicyArabic: z.string().optional(),
+      consistencyRulesArabic: z.string().optional(),
+      allocationRulesArabic: z.string().optional(),
+      newsTradingAllowedRulesArabic: z.string().optional(),
+      newsTradingNotAllowedRulesArabic: z.string().optional(),
+      overnightAndWeekendsHoldingArabic: z.string().optional(),
+      copyTradingAllowedRulesArabic: z.string().optional(),
+      copyTradingNotAllowedRulesArabic: z.string().optional(),
+      expertsAllowedRulesArabic: z.string().optional(),
+      expertsNotAllowedRulesArabic: z.string().optional(),
+      riskManagementArabic: z.string().optional(),
+      vpnVpsArabic: z.string().optional(),
+      profitShareArabic: z.string().optional(),
+      inactivityRulesArabic: z.string().optional(),
+      prohibitedStrategiesArabic: z.string().optional(),
     })
     .strict(),
 });

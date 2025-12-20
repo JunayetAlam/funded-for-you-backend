@@ -14,38 +14,68 @@ model Firm {
     restrictedCountries String[]
     countries           String[]
     typeOfInstruments   String[]
-    payoutPolicy        String          @default("")
-    consistencyRules    String          @default("")
-    affiliateLink       String
-    maxAllocation       Int             @default(0)
-    country             String          @default("Kuwait")
-    programTypes        StepsEnum[]     @default([STEP1])
-    leverages           Leverage[]
-    drawDowns           String[]
-    otherFeatures       String[]
-    offerPercentage     Float?
-    offerCode           String?         @default("")
-    isPopular           Boolean         @default(false)
-    logoUrl             String
+
+    payoutPolicy       String @default("")
+    payoutPolicyArabic String @default("")
+
+    consistencyRules       String @default("")
+    consistencyRulesArabic String @default("")
+
+    affiliateLink   String
+    maxAllocation   Int         @default(0)
+    country         String      @default("Kuwait")
+    programTypes    StepsEnum[] @default([STEP1])
+    leverages       Leverage[]
+    drawDowns       String[]
+    otherFeatures   String[]
+    offerPercentage Float?
+    offerCode       String?     @default("")
+    isPopular       Boolean     @default(false)
+    logoUrl         String
 
     accountSizes       Json[]
     dailyMaxLoss       Json[]
     minimumTradingDays Json[]
     scaleupPlans       Json[]
 
-    allocationRules             String @default("")
-    newsTradingAllowedRules     String @default("")
-    newsTradingNotAllowedRules  String @default("")
-    overnightAndWeekendsHolding String @default("")
-    copyTradingAllowedRules     String @default("")
-    copyTradingNotAllowedRules  String @default("")
-    expertsAllowedRules         String @default("")
-    expertsNotAllowedRules      String @default("")
-    riskManagement              String @default("")
-    vpnVps                      String @default("")
-    profitShare                 String @default("")
-    inactivityRules             String @default("")
-    prohibitedStrategies        String @default("")
+    allocationRules       String @default("")
+    allocationRulesArabic String @default("")
+
+    newsTradingAllowedRules       String @default("")
+    newsTradingAllowedRulesArabic String @default("")
+
+    newsTradingNotAllowedRules       String @default("")
+    newsTradingNotAllowedRulesArabic String @default("")
+
+    overnightAndWeekendsHolding       String @default("")
+    overnightAndWeekendsHoldingArabic String @default("")
+
+    copyTradingAllowedRules       String @default("")
+    copyTradingAllowedRulesArabic String @default("")
+
+    copyTradingNotAllowedRules       String @default("")
+    copyTradingNotAllowedRulesArabic String @default("")
+
+    expertsAllowedRules       String @default("")
+    expertsAllowedRulesArabic String @default("")
+
+    expertsNotAllowedRules       String @default("")
+    expertsNotAllowedRulesArabic String @default("")
+
+    riskManagement       String @default("")
+    riskManagementArabic String @default("")
+
+    vpnVps       String @default("")
+    vpnVpsArabic String @default("")
+
+    profitShare       String @default("")
+    profitShareArabic String @default("")
+
+    inactivityRules       String @default("")
+    inactivityRulesArabic String @default("")
+
+    prohibitedStrategies       String @default("")
+    prohibitedStrategiesArabic String @default("")
 
     offers        Offer[]
     spreads       Spread[]

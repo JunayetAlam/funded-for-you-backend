@@ -70,35 +70,80 @@ const createFirm = async (
 
   const slug = await generatePropFirmSlug(payload.title);
   const payoutPolicy = lexicalToHtml(payload.payoutPolicy);
+  const payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic);
+
   const consistencyRules = lexicalToHtml(payload.consistencyRules);
+  const consistencyRulesArabic = lexicalToHtml(payload.consistencyRulesArabic);
 
   const allocationRules = lexicalToHtml(payload.allocationRules);
+  const allocationRulesArabic = lexicalToHtml(payload.allocationRulesArabic);
+
   const newsTradingAllowedRules = lexicalToHtml(
     payload.newsTradingAllowedRules
   );
+  const newsTradingAllowedRulesArabic = lexicalToHtml(
+    payload.newsTradingAllowedRulesArabic
+  );
+
   const newsTradingNotAllowedRules = lexicalToHtml(
     payload.newsTradingNotAllowedRules
   );
+  const newsTradingNotAllowedRulesArabic = lexicalToHtml(
+    payload.newsTradingNotAllowedRulesArabic
+  );
+
   const overnightAndWeekendsHolding = lexicalToHtml(
     payload.overnightAndWeekendsHolding
   );
+  const overnightAndWeekendsHoldingArabic = lexicalToHtml(
+    payload.overnightAndWeekendsHoldingArabic
+  );
+
   const copyTradingAllowedRules = lexicalToHtml(
     payload.copyTradingAllowedRules
   );
+  const copyTradingAllowedRulesArabic = lexicalToHtml(
+    payload.copyTradingAllowedRulesArabic
+  );
+
   const copyTradingNotAllowedRules = lexicalToHtml(
     payload.copyTradingNotAllowedRules
   );
+  const copyTradingNotAllowedRulesArabic = lexicalToHtml(
+    payload.copyTradingNotAllowedRulesArabic
+  );
+
   const expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules);
+  const expertsAllowedRulesArabic = lexicalToHtml(
+    payload.expertsAllowedRulesArabic
+  );
+
   const expertsNotAllowedRules = lexicalToHtml(payload.expertsNotAllowedRules);
+  const expertsNotAllowedRulesArabic = lexicalToHtml(
+    payload.expertsNotAllowedRulesArabic
+  );
+
   const riskManagement = lexicalToHtml(payload.riskManagement);
+  const riskManagementArabic = lexicalToHtml(payload.riskManagementArabic);
+
   const vpnVps = lexicalToHtml(payload.vpnVps);
+  const vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic);
+
   const profitShare = lexicalToHtml(payload.profitShare);
+  const profitShareArabic = lexicalToHtml(payload.profitShareArabic);
+
   const inactivityRules = lexicalToHtml(payload.inactivityRules);
+  const inactivityRulesArabic = lexicalToHtml(payload.inactivityRulesArabic);
+
   const prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
+  const prohibitedStrategiesArabic = lexicalToHtml(
+    payload.prohibitedStrategiesArabic
+  );
 
   const scaleupPlans = payload.scaleupPlans?.map((plan) => ({
     ...plan,
     rules: lexicalToHtml(plan.rules),
+    rulesArabic: lexicalToHtml(plan.rulesArabic),
   }));
 
   const firm = await prisma.firm.create({
@@ -125,6 +170,7 @@ const createFirm = async (
           data: (payload?.leverages ?? []).map((leverage) => ({
             assets: leverage.assets,
             commission: leverage.commission,
+            commissionArabic: leverage.commissionArabic,
             instantMin: leverage.instantMin,
             instantLimit: leverage.instantLimit,
             step1Min: leverage.step1Min,
@@ -157,6 +203,22 @@ const createFirm = async (
       inactivityRules,
       prohibitedStrategies,
       scaleupPlans,
+
+      payoutPolicyArabic,
+      consistencyRulesArabic,
+      allocationRulesArabic,
+      newsTradingAllowedRulesArabic,
+      newsTradingNotAllowedRulesArabic,
+      overnightAndWeekendsHoldingArabic,
+      copyTradingAllowedRulesArabic,
+      copyTradingNotAllowedRulesArabic,
+      expertsAllowedRulesArabic,
+      expertsNotAllowedRulesArabic,
+      riskManagementArabic,
+      vpnVpsArabic,
+      profitShareArabic,
+      inactivityRulesArabic,
+      prohibitedStrategiesArabic,
     },
   });
 
@@ -244,6 +306,74 @@ const updatePropFirm = async (
     payload.prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
   }
 
+  if (payload.payoutPolicyArabic) {
+    payload.payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic);
+  }
+  if (payload.consistencyRulesArabic) {
+    payload.consistencyRulesArabic = lexicalToHtml(
+      payload.consistencyRulesArabic
+    );
+  }
+  if (payload.allocationRulesArabic) {
+    payload.allocationRulesArabic = lexicalToHtml(
+      payload.allocationRulesArabic
+    );
+  }
+  if (payload.newsTradingAllowedRulesArabic) {
+    payload.newsTradingAllowedRulesArabic = lexicalToHtml(
+      payload.newsTradingAllowedRulesArabic
+    );
+  }
+  if (payload.newsTradingNotAllowedRulesArabic) {
+    payload.newsTradingNotAllowedRulesArabic = lexicalToHtml(
+      payload.newsTradingNotAllowedRulesArabic
+    );
+  }
+  if (payload.overnightAndWeekendsHoldingArabic) {
+    payload.overnightAndWeekendsHoldingArabic = lexicalToHtml(
+      payload.overnightAndWeekendsHoldingArabic
+    );
+  }
+  if (payload.copyTradingAllowedRulesArabic) {
+    payload.copyTradingAllowedRulesArabic = lexicalToHtml(
+      payload.copyTradingAllowedRulesArabic
+    );
+  }
+  if (payload.copyTradingNotAllowedRulesArabic) {
+    payload.copyTradingNotAllowedRulesArabic = lexicalToHtml(
+      payload.copyTradingNotAllowedRulesArabic
+    );
+  }
+  if (payload.expertsAllowedRulesArabic) {
+    payload.expertsAllowedRulesArabic = lexicalToHtml(
+      payload.expertsAllowedRulesArabic
+    );
+  }
+  if (payload.expertsNotAllowedRulesArabic) {
+    payload.expertsNotAllowedRulesArabic = lexicalToHtml(
+      payload.expertsNotAllowedRulesArabic
+    );
+  }
+  if (payload.riskManagementArabic) {
+    payload.riskManagementArabic = lexicalToHtml(payload.riskManagementArabic);
+  }
+  if (payload.vpnVpsArabic) {
+    payload.vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic);
+  }
+  if (payload.profitShareArabic) {
+    payload.profitShareArabic = lexicalToHtml(payload.profitShareArabic);
+  }
+  if (payload.inactivityRulesArabic) {
+    payload.inactivityRulesArabic = lexicalToHtml(
+      payload.inactivityRulesArabic
+    );
+  }
+  if (payload.prohibitedStrategiesArabic) {
+    payload.prohibitedStrategiesArabic = lexicalToHtml(
+      payload.prohibitedStrategiesArabic
+    );
+  }
+
   if (payload.leverages) {
     const deletedLeverages = existedFirm.leverages.filter(
       (leverage) => !(payload.leverages || []).some((l) => l.id === leverage.id)
@@ -263,6 +393,7 @@ const updatePropFirm = async (
           data: {
             assets: leverage.assets,
             commission: leverage.commission,
+            commissionArabic: leverage.commissionArabic,
             instantMin: leverage.instantMin,
             instantLimit: leverage.instantLimit,
             step1Min: leverage.step1Min,
@@ -281,6 +412,7 @@ const updatePropFirm = async (
             assets: leverage.assets,
             firmId: firmId,
             commission: leverage.commission,
+            commissionArabic: leverage.commissionArabic,
             instantMin: leverage.instantMin,
             instantLimit: leverage.instantLimit,
             step1Min: leverage.step1Min,
@@ -326,6 +458,7 @@ const updatePropFirm = async (
     data.scaleupPlans = payload.scaleupPlans.map((plan) => ({
       ...plan,
       rules: lexicalToHtml(plan.rules),
+      rulesArabic: lexicalToHtml(plan.rulesArabic),
     }));
   // Perform update
   const updatedFirm = await prisma.firm.update({
@@ -409,6 +542,22 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
         dailyMaxLoss: true,
         minimumTradingDays: true,
         scaleupPlans: true,
+
+        payoutPolicyArabic: true,
+        consistencyRulesArabic: true,
+        allocationRulesArabic: true,
+        newsTradingAllowedRulesArabic: true,
+        newsTradingNotAllowedRulesArabic: true,
+        overnightAndWeekendsHoldingArabic: true,
+        copyTradingAllowedRulesArabic: true,
+        copyTradingNotAllowedRulesArabic: true,
+        expertsAllowedRulesArabic: true,
+        expertsNotAllowedRulesArabic: true,
+        riskManagementArabic: true,
+        vpnVpsArabic: true,
+        profitShareArabic: true,
+        inactivityRulesArabic: true,
+        prohibitedStrategiesArabic: true,
       }),
       ...(!isFormData && {
         offers: {
