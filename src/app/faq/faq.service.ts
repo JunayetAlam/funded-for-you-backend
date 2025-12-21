@@ -3,7 +3,11 @@ import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 import QueryBuilder from "@/helpers/prisma/query-builder";
 import { QueryT } from "@/types/index.types";
-import { CreateFAQInput, UpdateFAQInput } from "./faq.validation";
+import {
+  CreateFAQInput,
+  CreateManyFAQInput,
+  UpdateFAQInput,
+} from "./faq.validation";
 
 const getAllFaq = async (query: QueryT) => {
   const faqQuery = new QueryBuilder(prisma.fAQ, query);
@@ -16,11 +20,13 @@ const getAllFaq = async (query: QueryT) => {
       question: true,
       answer: true,
       createdAt: true,
+      answerArabic: true,
+      questionArabic: true,
     })
     .paginate()
     .execute();
 
-  return { faqs: data, meta };
+  return { data, meta };
 };
 
 const getSingleFaq = async (faqId: string) => {
@@ -54,6 +60,14 @@ const createFaq = async (faqData: CreateFAQInput["body"]) => {
   });
 
   return { message: "FAQ created successfully", faq: createdFaq };
+};
+
+const createManyFaqs = async (faqData: CreateManyFAQInput["body"]) => {
+  const createdFaqs = await prisma.fAQ.createMany({
+    data: faqData.faqs,
+  });
+
+  return { message: "FAQs created successfully", faqs: createdFaqs };
 };
 
 const deleteFaq = async (faqId: string) => {
@@ -110,6 +124,7 @@ export const FAQService = {
   getAllFaq,
   getSingleFaq,
   createFaq,
+  createManyFaqs,
   deleteFaq,
   updateFaq,
 };

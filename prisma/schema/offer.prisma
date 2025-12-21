@@ -4,11 +4,13 @@ model Offer {
     code            String
     offerPercentage Float
     isExclusive     Boolean @default(false)
+    text            String  @default("")
+    textArabic      String  @default("")
+    showGift        Boolean @default(false)
 
-    endDate   DateTime?
     firmId    String
-    firm      Firm      @relation(fields: [firmId], references: [id])
-    isDeleted Boolean   @default(false)
+    firm      Firm    @relation(fields: [firmId], references: [id])
+    isDeleted Boolean @default(false)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

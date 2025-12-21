@@ -9,7 +9,7 @@ const getAllFaq = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "FAQs retrieved successfully",
-    data,
+    ...data,
   });
 });
 
@@ -31,6 +31,17 @@ const createFaq = catchAsync(async (req, res) => {
     statusCode: httpStatus.CREATED,
     success: true,
     message: "FAQ created successfully",
+    data,
+  });
+});
+
+const createManyFaqs = catchAsync(async (req, res) => {
+  const faqData = req.body;
+  const data = await FAQService.createManyFaqs(faqData);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "FAQs created successfully",
     data,
   });
 });
@@ -62,6 +73,7 @@ export const FAQController = {
   getAllFaq,
   getSingleFaq,
   createFaq,
+  createManyFaqs,
   deleteFaq,
   updateFaq,
 };

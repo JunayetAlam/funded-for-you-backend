@@ -26,7 +26,6 @@ const authorize =
         clientType === "MOBILE"
           ? req.headers.authorization
           : req.cookies.accessToken;
-
       if (!accessToken) {
         if (options.optional) return next();
         throw new AppError(httpStatus.UNAUTHORIZED, "You are not authorized!", {

@@ -3,7 +3,32 @@ import z from "zod";
 const createFAQ = z.object({
   body: z.object({
     question: z.string().min(5, "Question must be at least 5 characters long"),
+    questionArabic: z
+      .string()
+      .min(5, "Question must be at least 5 characters long"),
     answer: z.string().min(5, "Answer must be at least 5 characters long"),
+    answerArabic: z
+      .string()
+      .min(5, "Answer must be at least 5 characters long"),
+  }),
+});
+
+const createManyFAQ = z.object({
+  body: z.object({
+    faqs: z.array(
+      z.object({
+        question: z
+          .string()
+          .min(5, "Question must be at least 5 characters long"),
+        questionArabic: z
+          .string()
+          .min(5, "Question must be at least 5 characters long"),
+        answer: z.string().min(5, "Answer must be at least 5 characters long"),
+        answerArabic: z
+          .string()
+          .min(5, "Answer must be at least 5 characters long"),
+      })
+    ),
   }),
 });
 
@@ -22,7 +47,15 @@ const updateFAQ = z.object({
         .string()
         .min(5, "Question must be at least 5 characters long")
         .optional(),
+      questionArabic: z
+        .string()
+        .min(5, "Question must be at least 5 characters long")
+        .optional(),
       answer: z
+        .string()
+        .min(5, "Answer must be at least 5 characters long")
+        .optional(),
+      answerArabic: z
         .string()
         .min(5, "Answer must be at least 5 characters long")
         .optional(),
@@ -38,10 +71,12 @@ const deleteFAQ = z.object({
 
 export const FAQValidation = {
   createFAQ,
+  createManyFAQ,
   updateFAQ,
   deleteFAQ,
   getSingleFaq,
 };
 
 export type CreateFAQInput = z.infer<typeof createFAQ>;
+export type CreateManyFAQInput = z.infer<typeof createManyFAQ>;
 export type UpdateFAQInput = z.infer<typeof updateFAQ>;

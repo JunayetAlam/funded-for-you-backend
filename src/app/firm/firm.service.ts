@@ -69,81 +69,93 @@ const createFirm = async (
   payload.logoUrl = await uploadToCloudStorage(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
-  const payoutPolicy = lexicalToHtml(payload.payoutPolicy);
-  const payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic);
+  const payoutPolicy = lexicalToHtml(payload.payoutPolicy || "");
+  const payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic || "");
 
-  const consistencyRules = lexicalToHtml(payload.consistencyRules);
-  const consistencyRulesArabic = lexicalToHtml(payload.consistencyRulesArabic);
+  const consistencyRules = lexicalToHtml(payload.consistencyRules || "");
+  const consistencyRulesArabic = lexicalToHtml(
+    payload.consistencyRulesArabic || ""
+  );
 
-  const allocationRules = lexicalToHtml(payload.allocationRules);
-  const allocationRulesArabic = lexicalToHtml(payload.allocationRulesArabic);
+  const allocationRules = lexicalToHtml(payload.allocationRules || "");
+  const allocationRulesArabic = lexicalToHtml(
+    payload.allocationRulesArabic || ""
+  );
 
   const newsTradingAllowedRules = lexicalToHtml(
-    payload.newsTradingAllowedRules
+    payload.newsTradingAllowedRules || ""
   );
   const newsTradingAllowedRulesArabic = lexicalToHtml(
-    payload.newsTradingAllowedRulesArabic
+    payload.newsTradingAllowedRulesArabic || ""
   );
 
   const newsTradingNotAllowedRules = lexicalToHtml(
-    payload.newsTradingNotAllowedRules
+    payload.newsTradingNotAllowedRules || ""
   );
   const newsTradingNotAllowedRulesArabic = lexicalToHtml(
-    payload.newsTradingNotAllowedRulesArabic
+    payload.newsTradingNotAllowedRulesArabic || ""
   );
 
   const overnightAndWeekendsHolding = lexicalToHtml(
-    payload.overnightAndWeekendsHolding
+    payload.overnightAndWeekendsHolding || ""
   );
   const overnightAndWeekendsHoldingArabic = lexicalToHtml(
-    payload.overnightAndWeekendsHoldingArabic
+    payload.overnightAndWeekendsHoldingArabic || ""
   );
 
   const copyTradingAllowedRules = lexicalToHtml(
-    payload.copyTradingAllowedRules
+    payload.copyTradingAllowedRules || ""
   );
   const copyTradingAllowedRulesArabic = lexicalToHtml(
-    payload.copyTradingAllowedRulesArabic
+    payload.copyTradingAllowedRulesArabic || ""
   );
 
   const copyTradingNotAllowedRules = lexicalToHtml(
-    payload.copyTradingNotAllowedRules
+    payload.copyTradingNotAllowedRules || ""
   );
   const copyTradingNotAllowedRulesArabic = lexicalToHtml(
-    payload.copyTradingNotAllowedRulesArabic
+    payload.copyTradingNotAllowedRulesArabic || ""
   );
 
-  const expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules);
+  const expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules || "");
   const expertsAllowedRulesArabic = lexicalToHtml(
-    payload.expertsAllowedRulesArabic
+    payload.expertsAllowedRulesArabic || ""
   );
 
-  const expertsNotAllowedRules = lexicalToHtml(payload.expertsNotAllowedRules);
+  const expertsNotAllowedRules = lexicalToHtml(
+    payload.expertsNotAllowedRules || ""
+  );
   const expertsNotAllowedRulesArabic = lexicalToHtml(
-    payload.expertsNotAllowedRulesArabic
+    payload.expertsNotAllowedRulesArabic || ""
   );
 
-  const riskManagement = lexicalToHtml(payload.riskManagement);
-  const riskManagementArabic = lexicalToHtml(payload.riskManagementArabic);
+  const riskManagement = lexicalToHtml(payload.riskManagement || "");
+  const riskManagementArabic = lexicalToHtml(
+    payload.riskManagementArabic || ""
+  );
 
-  const vpnVps = lexicalToHtml(payload.vpnVps);
-  const vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic);
+  const vpnVps = lexicalToHtml(payload.vpnVps || "");
+  const vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic || "");
 
-  const profitShare = lexicalToHtml(payload.profitShare);
-  const profitShareArabic = lexicalToHtml(payload.profitShareArabic);
+  const profitShare = lexicalToHtml(payload.profitShare || "");
+  const profitShareArabic = lexicalToHtml(payload.profitShareArabic || "");
 
-  const inactivityRules = lexicalToHtml(payload.inactivityRules);
-  const inactivityRulesArabic = lexicalToHtml(payload.inactivityRulesArabic);
+  const inactivityRules = lexicalToHtml(payload.inactivityRules || "");
+  const inactivityRulesArabic = lexicalToHtml(
+    payload.inactivityRulesArabic || ""
+  );
 
-  const prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
+  const prohibitedStrategies = lexicalToHtml(
+    payload.prohibitedStrategies || ""
+  );
   const prohibitedStrategiesArabic = lexicalToHtml(
-    payload.prohibitedStrategiesArabic
+    payload.prohibitedStrategiesArabic || ""
   );
 
   const scaleupPlans = payload.scaleupPlans?.map((plan) => ({
     ...plan,
-    rules: lexicalToHtml(plan.rules),
-    rulesArabic: lexicalToHtml(plan.rulesArabic),
+    rules: lexicalToHtml(plan.rules || ""),
+    rulesArabic: lexicalToHtml(plan.rulesArabic || ""),
   }));
 
   const firm = await prisma.firm.create({
@@ -457,8 +469,8 @@ const updatePropFirm = async (
   if (payload.scaleupPlans)
     data.scaleupPlans = payload.scaleupPlans.map((plan) => ({
       ...plan,
-      rules: lexicalToHtml(plan.rules),
-      rulesArabic: lexicalToHtml(plan.rulesArabic),
+      rules: lexicalToHtml(plan.rules || ""),
+      rulesArabic: lexicalToHtml(plan.rulesArabic || ""),
     }));
   // Perform update
   const updatedFirm = await prisma.firm.update({
