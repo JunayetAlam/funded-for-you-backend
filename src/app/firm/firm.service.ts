@@ -2,10 +2,7 @@ import httpStatus from "@/constants";
 import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import {
-  replaceInCloudStorage,
-  uploadToCloudStorage,
-} from "@/lib/uploadFileToStorage";
+import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { generatePropFirmSlug } from "@/utils/utils";
 import { FirmParams } from "./firm.interface";
 import { CreateFirm, UpdateFirm } from "./firm.validation";
@@ -66,7 +63,7 @@ const createFirm = async (
   payload: CreateFirm["body"] & { logoUrl?: string },
   logoFile: Express.Multer.File
 ) => {
-  payload.logoUrl = await uploadToCloudStorage(logoFile);
+  payload.logoUrl = await uploadToMinIO(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
   const payoutPolicy = lexicalToHtml(payload.payoutPolicy || "");
@@ -249,11 +246,8 @@ const updatePropFirm = async (
   if (!existedFirm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
 
   // Upload new logo if provided
-  if (logoFile)
-    payload.logoUrl = await replaceInCloudStorage(
-      existedFirm.logoUrl,
-      logoFile
-    );
+  if (logoFile) payload.logoUrl = await uploadToMinIO(logoFile);
+  await deleteFromMinIO(existedFirm.logoUrl);
 
   // Generate slug if title changed
   if (payload.title && payload.title !== existedFirm.title) {

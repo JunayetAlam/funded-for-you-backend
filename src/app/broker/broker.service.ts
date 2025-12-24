@@ -3,10 +3,7 @@ import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import {
-  deleteFromCloudStorage,
-  uploadToCloudStorage,
-} from "@/lib/uploadFileToStorage";
+import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { QueryT } from "@/types/index.types";
 import { CreateBrokerInput, UpdateBrokerInput } from "./broker.validation";
 
@@ -55,7 +52,7 @@ const createBroker = async (
     throw new Error("Broker with this title already exists");
   }
 
-  brokerData.logoUrl = await uploadToCloudStorage(brokerImageFile);
+  brokerData.logoUrl = await uploadToMinIO(brokerImageFile);
 
   const broker = await prisma.broker.create({
     data: brokerData,
@@ -96,8 +93,8 @@ const updateBroker = async (
   }
 
   if (brokerImageFile) {
-    await deleteFromCloudStorage(brokerExists.logoUrl);
-    brokerData.logoUrl = await uploadToCloudStorage(brokerImageFile);
+    await deleteFromMinIO(brokerExists.logoUrl);
+    brokerData.logoUrl = await uploadToMinIO(brokerImageFile);
   }
 
   const updatedData = await prisma.broker.update({
@@ -120,7 +117,7 @@ const deleteBroker = async (brokerId: string) => {
     throw new AppError(httpStatus.NOT_FOUND, "Broker not found");
   }
 
-  await deleteFromCloudStorage(brokerData.logoUrl);
+  await deleteFromMinIO(brokerData.logoUrl);
 
   await prisma.broker.update({
     where: { id: brokerId, isDeleted: false },

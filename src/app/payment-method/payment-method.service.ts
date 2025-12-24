@@ -3,10 +3,7 @@ import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import {
-  deleteFromCloudStorage,
-  uploadToCloudStorage,
-} from "@/lib/uploadFileToStorage";
+import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { QueryT } from "@/types/index.types";
 import {
   CreatePaymentMethodInput,
@@ -58,9 +55,7 @@ const createPaymentMethod = async (
     throw new Error("PaymentMethod with this title already exists");
   }
 
-  paymentMethodData.logoUrl = await uploadToCloudStorage(
-    paymentMethodImageFile
-  );
+  paymentMethodData.logoUrl = await uploadToMinIO(paymentMethodImageFile);
 
   const paymentMethod = await prisma.paymentMethod.create({
     data: paymentMethodData,
@@ -104,10 +99,8 @@ const updatePaymentMethod = async (
   }
 
   if (paymentMethodImageFile) {
-    await deleteFromCloudStorage(paymentMethodExists.logoUrl);
-    paymentMethodData.logoUrl = await uploadToCloudStorage(
-      paymentMethodImageFile
-    );
+    await deleteFromMinIO(paymentMethodExists.logoUrl);
+    paymentMethodData.logoUrl = await uploadToMinIO(paymentMethodImageFile);
   }
 
   const updatedData = await prisma.paymentMethod.update({

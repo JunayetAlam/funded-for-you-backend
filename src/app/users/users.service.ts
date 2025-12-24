@@ -1,7 +1,7 @@
 import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import { replaceInCloudStorage } from "@/lib/uploadFileToStorage";
+import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { QueryT } from "@/types/index.types";
 import { UserStatus } from "@prisma/client";
 import httpStatus from "http-status";
@@ -146,10 +146,8 @@ const updateMyProfile = async (
   });
 
   if (newFile) {
-    profileData.profile = await replaceInCloudStorage(
-      profile.profile as string,
-      newFile
-    );
+    profileData.profile = await uploadToMinIO(newFile);
+    await deleteFromMinIO(profile.profile as string);
   }
 
   const user = await prisma.user.update({

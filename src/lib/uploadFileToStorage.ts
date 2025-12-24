@@ -1,20 +1,14 @@
-import httpStatus from "@/constants";
+import * as Minio from "minio";
+import { nanoid } from "nanoid";
+import httpStatus from "http-status";
 import AppError from "@/helpers/errors/AppError";
-import {
-  DeleteObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import fs from "fs";
-import { Readable } from "stream";
 
-const s3Client = new S3Client({
-  region: process.env.DO_SPACE_REGION || "us-east-1",
-  endpoint: process.env.DO_SPACE_ENDPOINT,
-  credentials: {
-    accessKeyId: process.env.DO_SPACE_ACCESS_KEY!,
-    secretAccessKey: process.env.DO_SPACE_SECRET_KEY!,
-  },
+export const minioClient = new Minio.Client({
+  endPoint: process.env.MI_SPACE_ENDPOINT || "",
+  port: 9000,
+  useSSL: false,
+  accessKey: process.env.MI_SPACE_ACCESS_KEY,
+  secretKey: process.env.MI_SPACE_SECRET_KEY,
 });
 
 // --------------------- Types ---------------------
@@ -23,38 +17,52 @@ export type MulterFileInput<T extends MulterFile | MulterFile[]> =
   T extends MulterFile[] ? MulterFile[] : MulterFile;
 
 // --------------------- Upload ---------------------
-export const uploadToCloudStorage = async <T extends MulterFile | MulterFile[]>(
+export const uploadToMinIO = async <T extends MulterFile | MulterFile[]>(
   files: T,
-  folder = "uploads"
+  folder: string = "minemio",
+  teamName: string = "binary"
 ): Promise<T extends MulterFile[] ? string[] : string> => {
   const filesArray = Array.isArray(files) ? files : [files];
+  const bucketName = process.env.MI_SPACE_BUCKET || "";
+
+  // Check if bucket exists
+  const bucketExists = await minioClient.bucketExists(bucketName);
+  if (!bucketExists) {
+    await minioClient.makeBucket(bucketName, "us-east-1");
+  }
 
   const uploadedUrls: string[] = [];
 
   for (const file of filesArray) {
     try {
-      const fileStream: Readable = file.buffer
-        ? Readable.from(file.buffer)
-        : fs.createReadStream(file.path);
+      const fileName = `${teamName}/${folder}/${file.originalname.split(/\.(?=[^\.]+$)/)[0]}-${nanoid(6)}.${file.originalname.split(".").pop()}`;
 
-      const subFolder = file.mimetype.split("/")[0];
-      const key = `robin/hasanchami/${folder}/${subFolder}/${Date.now()}_${file.originalname}`;
+      const metaData = {
+        "Content-Type": file.mimetype,
+        "Content-Disposition": "inline",
+        "Cache-Control": "public, max-age=31536000",
+      };
 
-      const command = new PutObjectCommand({
-        Bucket: process.env.DO_SPACE_BUCKET!,
-        Key: key,
-        Body: fileStream,
-        ACL: "public-read",
-        ContentType: file.mimetype,
-        ContentLength: file.size,
-      });
+      await minioClient.putObject(
+        bucketName,
+        fileName,
+        file.buffer,
+        file.size,
+        metaData
+      );
 
-      await s3Client.send(command);
+      const endpoint = process.env.MI_SPACE_ENDPOINT;
+      const port =
+        process.env.MI_SPACE_SSL === "true"
+          ? `:${process.env.MI_SPACE_PORT}`
+          : "";
+      const protocol = process.env.MI_SPACE_SSL === "true" ? "https" : "http";
 
       uploadedUrls.push(
-        `${process.env.DO_SPACE_ENDPOINT}/${process.env.DO_SPACE_BUCKET}/${key}`
+        `${protocol}://${endpoint}${port}/${bucketName}/${fileName}`
       );
     } catch (error) {
+      console.log({ error });
       console.error(`Error uploading file: ${file?.originalname}`, error);
       throw new Error(`Failed to upload file: ${file?.originalname}`);
     }
@@ -65,24 +73,22 @@ export const uploadToCloudStorage = async <T extends MulterFile | MulterFile[]>(
 };
 
 // --------------------- Delete ---------------------
-export const deleteFromCloudStorage = async (
+export const deleteFromMinIO = async (
   fileInput: string | string[]
 ): Promise<void> => {
   const files = Array.isArray(fileInput) ? fileInput : [fileInput];
+  const bucketName = process.env.MI_SPACE_BUCKET || "";
 
   for (const fileUrl of files) {
     try {
-      const key = fileUrl.replace(
-        `${process.env.DO_SPACE_ENDPOINT}/${process.env.DO_SPACE_BUCKET}/`,
-        ""
-      );
+      console.log({ fileUrl });
+      if (!fileUrl) return;
+      const url = new URL(fileUrl);
+      const pathParts = url.pathname.split("/"); // ['', 'bucketName', 'folder', ...]
+      const fileName = pathParts.slice(2).join("/"); // remove bucket name
 
-      const command = new DeleteObjectCommand({
-        Bucket: process.env.DO_SPACE_BUCKET!,
-        Key: key,
-      });
-
-      await s3Client.send(command);
+      await minioClient.removeObject(bucketName, fileName);
+      console.log(`File deleted successfully: ${fileName}`);
     } catch (error: any) {
       console.error(`Error deleting file: ${fileUrl}`, error);
       throw new AppError(
@@ -91,23 +97,4 @@ export const deleteFromCloudStorage = async (
       );
     }
   }
-};
-
-// --------------------- Replace ---------------------
-export const replaceInCloudStorage = async <
-  T extends MulterFile | MulterFile[],
->(
-  oldFiles: string | string[], // existing file URL(s) to delete
-  newFiles: T, // new file(s) to upload
-  folder = "uploads"
-): Promise<T extends MulterFile[] ? string[] : string> => {
-  // Delete old files first
-  if (oldFiles) {
-    await deleteFromCloudStorage(oldFiles);
-  }
-
-  // Upload new files
-  const uploadedUrls = await uploadToCloudStorage(newFiles, folder);
-
-  return uploadedUrls as T extends MulterFile[] ? string[] : string;
 };

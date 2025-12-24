@@ -3,10 +3,7 @@ import { prisma } from "@/db";
 import AppError from "@/helpers/errors/AppError";
 
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import {
-  deleteFromCloudStorage,
-  uploadToCloudStorage,
-} from "@/lib/uploadFileToStorage";
+import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { QueryT } from "@/types/index.types";
 import {
   CreatePlatformInput,
@@ -59,7 +56,7 @@ const createPlatform = async (
     throw new Error("Platform with this title already exists");
   }
 
-  platformData.logoUrl = await uploadToCloudStorage(platformImageFile);
+  platformData.logoUrl = await uploadToMinIO(platformImageFile);
 
   const platform = await prisma.platform.create({
     data: platformData,
@@ -103,8 +100,8 @@ const updatePlatform = async (
   }
 
   if (platformImageFile) {
-    platformData.logoUrl = await uploadToCloudStorage(platformImageFile);
-    await deleteFromCloudStorage(platformExists.logoUrl);
+    platformData.logoUrl = await uploadToMinIO(platformImageFile);
+    await deleteFromMinIO(platformExists.logoUrl);
   }
 
   const updatedData = await prisma.platform.update({
@@ -128,7 +125,7 @@ const deletePlatform = async (platformId: string) => {
     throw new AppError(httpStatus.NOT_FOUND, "Platform not found");
   }
 
-  await deleteFromCloudStorage(platformData.logoUrl);
+  await deleteFromMinIO(platformData.logoUrl);
 
   await prisma.platform.update({
     where: { id: platformId, isDeleted: false },

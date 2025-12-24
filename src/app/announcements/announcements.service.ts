@@ -1,6 +1,6 @@
 import { prisma } from "@/db";
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import { uploadToCloudStorage } from "@/lib/uploadFileToStorage";
+import { uploadToMinIO } from "@/lib/uploadFileToStorage";
 import {
   CreateAnnouncementInput,
   UpdateAnnouncementInput,
@@ -32,7 +32,7 @@ const createAnnouncement = async (
   payload: CreateAnnouncementInput["body"] & { thumbnailUrl: string },
   thumbnailFile: Express.Multer.File
 ) => {
-  payload.thumbnailUrl = await uploadToCloudStorage(thumbnailFile);
+  payload.thumbnailUrl = await uploadToMinIO(thumbnailFile);
   const firm = await prisma.firm.findUnique({
     where: { slug: payload.firmId },
   });
@@ -53,7 +53,7 @@ const updateAnnouncement = async (
   thumbnailFile?: Express.Multer.File
 ) => {
   if (thumbnailFile) {
-    payload.thumbnailUrl = await uploadToCloudStorage(thumbnailFile);
+    payload.thumbnailUrl = await uploadToMinIO(thumbnailFile);
   }
 
   const announcement = await prisma.announcements.update({
