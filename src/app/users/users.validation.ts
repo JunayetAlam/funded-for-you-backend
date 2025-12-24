@@ -12,9 +12,10 @@ const updateUserStatus = z.object({
 const submitSurvey = z.object({
   body: z
     .object({
-      howDidYouHearUs: z.string().optional(),
-      tradingExperience: z.string().optional(),
-      assetsTraded: z.array(z.string()).optional(),
+      tookChallenge: z.string(),
+      tradingExperience: z.string(),
+      assetsTraded: z.array(z.string()),
+      country: z.string(),
     })
     .strict(),
 });

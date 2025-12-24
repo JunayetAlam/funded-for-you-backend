@@ -40,4 +40,6 @@ router.patch(
   UsersController.changeUserStatus
 );
 
+router.get("/survey/data", authorize("LOGGED_IN"), UsersController.getSurvey);
+
 export const UsersRoutes = router;

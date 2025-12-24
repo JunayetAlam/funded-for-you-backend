@@ -105,6 +105,18 @@ const updateMyProfile = catchAsync(async (req, res) => {
   });
 });
 
+const getSurvey = catchAsync(async (req, res) => {
+  console.log(req.user.id);
+  const result = await UsersService.getSurvey(req.user.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Survey retrieved successfully",
+    data: result,
+  });
+});
+
 export const UsersController = {
   getAllUsers,
   getSingleUser,
@@ -113,4 +125,5 @@ export const UsersController = {
   changeUserStatus,
   submitSurvey,
   updateMyProfile,
+  getSurvey,
 };

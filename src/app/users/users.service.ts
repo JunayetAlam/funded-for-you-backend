@@ -9,16 +9,35 @@ import { SubmitSurveyInput, UpdateMyProfileInput } from "./users.validation";
 
 const submitSurvey = async (
   userId: string,
-  surveyPayload: SubmitSurveyInput["body"] & { userId: string }
+  surveyPayload: SubmitSurveyInput["body"]
 ) => {
-  surveyPayload.userId = userId;
-  const user = await prisma.user.findFirst({
+  await prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      hasTakenSurvey: true,
+      tookChallenge: surveyPayload.tookChallenge,
+      tradingExperience: surveyPayload.tradingExperience,
+      assetsTraded: surveyPayload.assetsTraded,
+      country: surveyPayload.country,
+    },
+  });
+
+  return { message: "Survey submitted successfully" };
+};
+
+const getSurvey = async (userId: string) => {
+  const user = await prisma.user.findUnique({
     where: {
       id: userId,
     },
     select: {
       hasTakenSurvey: true,
-      id: true,
+      tookChallenge: true,
+      tradingExperience: true,
+      assetsTraded: true,
+      country: true,
     },
   });
 
@@ -26,23 +45,7 @@ const submitSurvey = async (
     throw new AppError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  if (user.hasTakenSurvey) {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      "You have already taken the survey"
-    );
-  }
-
-  await prisma.user.update({
-    where: {
-      id: userId,
-    },
-    data: {
-      hasTakenSurvey: true,
-    },
-  });
-
-  return { message: "Survey submitted successfully" };
+  return user;
 };
 
 const getAllUsers = async (query: QueryT) => {
@@ -62,6 +65,10 @@ const getAllUsers = async (query: QueryT) => {
       phoneNumber: true,
       createdAt: true,
       hasTakenSurvey: true,
+      tookChallenge: true,
+      tradingExperience: true,
+      assetsTraded: true,
+      country: true,
     })
     .paginate()
     .execute();
@@ -170,4 +177,5 @@ export const UsersService = {
   changeUserStatus,
   submitSurvey,
   updateMyProfile,
+  getSurvey,
 };
