@@ -91,10 +91,6 @@ export const deleteFromMinIO = async (
       console.log(`File deleted successfully: ${fileName}`);
     } catch (error: any) {
       console.error(`Error deleting file: ${fileUrl}`, error);
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        `Failed to delete file: ${error?.message}`
-      );
     }
   }
 };
