@@ -16,7 +16,7 @@ interface AuthOptions {
 
 const authorize =
   (role?: RoleOrLoggedIn, options: AuthOptions = {}) =>
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, _: Response, next: NextFunction) => {
     try {
       const clientType =
         (req.headers["x-client-type"] as ClientTypeEnum) || "WEB";

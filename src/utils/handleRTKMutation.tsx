@@ -7,7 +7,7 @@ type ToastOptions = {
   error?: string;
 };
 
-type HandleRTKMutationOptions<TData, TError> = {
+type HandleRTKMutationOptions<TData, _TError> = {
   toast?: ToastOptions;
   onSuccess?: (data: TData) => void;
   onError?: (error: ServerError_T) => void;

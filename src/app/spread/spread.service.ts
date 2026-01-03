@@ -1,12 +1,11 @@
 import catchAsync from "@/utils/catchAsync";
 import { SpreadSymbolValueService } from "./spreadSymbolValue.service";
 import { SymbolService } from "./symbol.spread.service";
-import { Spread, SpreadType } from "@prisma/client";
+import { Spread } from "@prisma/client";
 import { prisma } from "@/db";
 import sendResponse from "@/utils/sendResponse";
 import httpStatus from "@/constants";
 import QueryBuilder from "@/helpers/prisma/query-builder";
-import { title } from "process";
 
 const createSpread = catchAsync(async (req, res) => {
   const data: Spread = req.body;

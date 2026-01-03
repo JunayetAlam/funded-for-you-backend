@@ -15,7 +15,7 @@ export const sendEmail = async (
         pass: env.MAIL_PASS,
       },
     });
-    const result = await transporter.sendMail({
+    await transporter.sendMail({
       from: env.MAIL_USER,
       to,
       subject: body.subject,

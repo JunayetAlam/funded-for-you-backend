@@ -19,10 +19,6 @@ export const setNestedObject = (
       current = current[key];
     }
   });
-
-  // Debug logging
-  const canChangeKey =
-    keys[keys.length - 1].startsWith("oneItemArray_") && keys.length > 2;
 };
 
 const handleLastKey = (

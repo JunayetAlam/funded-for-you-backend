@@ -19,9 +19,8 @@ const errorMiddleware = (
   err: any,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
-  const time = getTimeStamp();
   let statusCode = 500;
   let message = "Something went wrong!";
   let errorDetails: Record<string, any> = {};

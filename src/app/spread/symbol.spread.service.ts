@@ -18,7 +18,7 @@ const createSymbol = catchAsync(async (req, res) => {
   });
 });
 
-const getAllSymbols = catchAsync(async (req, res) => {
+const getAllSymbols = catchAsync(async (_, res) => {
   const result = await prisma.symbol.findMany({
     where: {
       isDeleted: false,

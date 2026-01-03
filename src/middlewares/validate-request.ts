@@ -3,7 +3,7 @@ import { ZodObject } from "zod";
 
 export const validateRequest =
   (schema: ZodObject) =>
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, _res: Response, next: NextFunction) => {
     try {
       // --- Custom Body Parsing Logic (Preserved) ---
       // This logic handles multipart form data where data might be nested under a 'data' key

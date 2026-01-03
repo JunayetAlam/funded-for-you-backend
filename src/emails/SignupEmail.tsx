@@ -42,7 +42,8 @@ export const MagicVerifyLinkEmail = ({ token }: NotionMagicLinkEmailProps) => {
               fontWeight: 500,
               marginTop: 10,
               fontSize: 20,
-            }}>
+            }}
+          >
             Founded For You
           </Text>
           <Heading
@@ -51,7 +52,8 @@ export const MagicVerifyLinkEmail = ({ token }: NotionMagicLinkEmailProps) => {
               marginTop: 0,
               marginBottom: 20,
               textAlign: "center",
-            }}>
+            }}
+          >
             Verify email
           </Heading>
           <Link
@@ -71,7 +73,8 @@ export const MagicVerifyLinkEmail = ({ token }: NotionMagicLinkEmailProps) => {
               color: "white",
               textDecoration: "none",
               fontWeight: "700",
-            }}>
+            }}
+          >
             Click here to verify account
           </Link>
           <Text style={{ ...text, marginBottom: "14px" }}>
@@ -84,7 +87,8 @@ export const MagicVerifyLinkEmail = ({ token }: NotionMagicLinkEmailProps) => {
               color: "#ababab",
               marginTop: "14px",
               marginBottom: "16px",
-            }}>
+            }}
+          >
             If you didn&apos;t sign up for an account with us, you can safely
             ignore this email.{" "}
           </Text>
@@ -132,16 +136,6 @@ const text = {
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
   fontSize: "14px",
   margin: "24px 0",
-};
-
-const footer = {
-  color: "#898989",
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  fontSize: "12px",
-  lineHeight: "22px",
-  marginTop: "12px",
-  marginBottom: "24px",
 };
 
 const code = {

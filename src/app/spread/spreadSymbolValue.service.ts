@@ -1,11 +1,9 @@
 import { prisma } from "@/db";
-import { SymbolService } from "./symbol.spread.service";
 import catchAsync from "@/utils/catchAsync";
 import sendResponse from "@/utils/sendResponse";
 import httpStatus from "@/constants";
-import { Spread, SpreadSymbolValue } from "@prisma/client";
+import { SpreadSymbolValue } from "@prisma/client";
 import AppError from "@/helpers/errors/AppError";
-import QueryBuilder from "@/helpers/prisma/query-builder";
 
 // ✅ CREATE
 const createSymbolValue = catchAsync(async (req, res) => {

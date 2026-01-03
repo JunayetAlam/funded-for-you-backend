@@ -1,6 +1,5 @@
 import { logger } from "@/utils/logger";
 import { NextFunction, Request, Response } from "express";
-import { getTimeStamp } from "./error.middleware";
 
 export const requestLogger = (
   req: Request,
@@ -8,7 +7,6 @@ export const requestLogger = (
   next: NextFunction
 ) => {
   const start = process.hrtime(); // Start timer
-  const time = getTimeStamp();
 
   const ip =
     req.ip ||

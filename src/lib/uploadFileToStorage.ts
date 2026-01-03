@@ -1,7 +1,5 @@
 import * as Minio from "minio";
 import { nanoid } from "nanoid";
-import httpStatus from "http-status";
-import AppError from "@/helpers/errors/AppError";
 
 export const minioClient = new Minio.Client({
   endPoint: process.env.MI_SPACE_ENDPOINT || "",

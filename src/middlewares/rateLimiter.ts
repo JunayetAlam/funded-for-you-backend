@@ -3,7 +3,7 @@ import { NextFunction } from "express";
 import rateLimit from "express-rate-limit";
 import httpStatusCode from "http-status";
 
-const rateLimiterMiddleware = (req: any, res: any, next: NextFunction) => {
+const rateLimiterMiddleware = (_req: any, _res: any, _next: NextFunction) => {
   rateLimit({
     windowMs: 10 * 60 * 1000,
     limit: 100,
@@ -19,7 +19,7 @@ export const requestsLimiter = (time = 10, limit = 50, message?: string) =>
     limit,
     standardHeaders: true,
     legacyHeaders: false,
-    handler: (req: any, res: any /*, next?: any */) => {
+    handler: (req: any, _res: any /*, next?: any */) => {
       // calculate remaining time in seconds
       const retryAfter = Math.ceil(
         (req.rateLimit?.resetTime?.getTime() - Date.now()) / 1000
