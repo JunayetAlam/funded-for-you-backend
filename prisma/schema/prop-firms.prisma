@@ -27,6 +27,7 @@ model Firm {
     programTypes    StepsEnum[] @default([STEP1])
     leverages       Leverage[]
     drawDowns       String[]
+    drawDownTexts   Json[]
     otherFeatures   String[]
     offerPercentage Float?
     offerCode       String?     @default("")

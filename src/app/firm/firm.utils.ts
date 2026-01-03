@@ -12,29 +12,35 @@ export function lexicalToHtml(contentString: string): string {
 
       if (node.type === "paragraph") {
         const content = node.children?.map(processNode).join("") || "";
-        return `<p>${content}</p>`;
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
+        return `<p${style}>${content}</p>`;
       }
 
       if (node.type === "heading") {
         const content = node.children?.map(processNode).join("") || "";
         const tag = node.tag || "h1";
-        return `<${tag}>${content}</${tag}>`;
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
+        return `<${tag}${style}>${content}</${tag}>`;
       }
 
       if (node.type === "text") {
         let text = node.text || "";
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
 
-        // Handle text formatting (bitwise flags)
-        if (node.format & 1) text = `<strong>${text}</strong>`; // Bold
-        if (node.format & 2) text = `<em>${text}</em>`; // Italic
-        if (node.format & 4) text = `<s>${text}</s>`; // Strikethrough
-        if (node.format & 8) text = `<u>${text}</u>`; // Underline
-        if (node.format & 16) text = `<code>${text}</code>`; // Code
+        if (node.format & 1) text = `<strong${style}>${text}</strong>`;
+        if (node.format & 2) text = `<em${style}>${text}</em>`;
+        if (node.format & 4) text = `<s${style}>${text}</s>`;
+        if (node.format & 8) text = `<u${style}>${text}</u>`;
+        if (node.format & 16) text = `<code${style}>${text}</code>`;
+
+        // If no formatting, wrap in span to apply style
+        if (!(node.format & 31) && style) {
+          text = `<span${style}>${text}</span>`;
+        }
 
         return text;
       }
 
-      // ADD THIS: Handle line breaks
       if (node.type === "linebreak") {
         return "<br>";
       }
@@ -42,27 +48,29 @@ export function lexicalToHtml(contentString: string): string {
       if (node.type === "list") {
         const content = node.children?.map(processNode).join("") || "";
         const tag = node.listType === "bullet" ? "ul" : "ol";
-        return `<${tag}>${content}</${tag}>`;
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
+        return `<${tag}${style}>${content}</${tag}>`;
       }
 
       if (node.type === "listitem") {
         const content = node.children?.map(processNode).join("") || "";
-        return `<li>${content}</li>`;
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
+        return `<li${style}>${content}</li>`;
       }
 
       if (node.type === "link") {
         const content = node.children?.map(processNode).join("") || "";
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
         return `<a href="${node.url}" target="${
           node.target || "_self"
-        }">${content}</a>`;
+        }"${style}>${content}</a>`;
       }
 
       if (node.type === "code") {
         const content = node.children?.map(processNode).join("") || "";
-        return `<pre><code>${content}</code></pre>`;
+        const style = node.textStyle ? ` style="${node.textStyle}"` : "";
+        return `<pre${style}><code>${content}</code></pre>`;
       }
-
-      // Add more node types as needed
 
       return "";
     };

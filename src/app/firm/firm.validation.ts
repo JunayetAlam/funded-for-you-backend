@@ -29,8 +29,8 @@ const accountSizes = z.array(
     id: z.string().optional(),
     type: z.string().optional(),
     typeArabic: z.string().optional(),
-    min: z.number().int().min(0),
-    max: z.number().int().min(0),
+    englishText: z.string().optional(),
+    arabicText: z.string().optional(),
   })
 );
 
@@ -39,8 +39,8 @@ const dailyMaxLoss = z.array(
     id: z.string().optional(),
     type: z.string().optional(),
     typeArabic: z.string().optional(),
-    dailyLoss: z.number().int().min(0),
-    maxLoss: z.number().int().min(0),
+    englishText: z.string().optional(),
+    arabicText: z.string().optional(),
   })
 );
 
@@ -49,7 +49,8 @@ const minimumTradingDays = z.array(
     id: z.string().optional(),
     type: z.string().optional(),
     typeArabic: z.string().optional(),
-    days: z.number().int().min(0),
+    englishText: z.string().optional(),
+    arabicText: z.string().optional(),
   })
 );
 
@@ -60,6 +61,14 @@ const scaleupPlans = z.array(
     typeArabic: z.string().optional(),
     rules: z.string().optional(),
     rulesArabic: z.string().optional(),
+  })
+);
+
+const drawDownTexts = z.array(
+  z.object({
+    drawdown: z.string().optional(),
+    englishText: z.string().optional(),
+    arabicText: z.string().optional(),
   })
 );
 
@@ -88,6 +97,7 @@ const createFirm = z.object({
       programTypes: z.array(z.enum(StepsEnum)),
       leverages: LeverageSchema.default([]).optional(),
       drawDowns: stringArray().optional(),
+      drawDownTexts: drawDownTexts.optional(),
       otherFeatures: stringArray().optional(),
       offerPercentage: z.number().optional(),
       offerCode: z.string().optional(),
@@ -154,6 +164,7 @@ const updateFirm = z.object({
       typeOfInstruments: stringArray().optional(),
       payoutPolicy: z.string(),
       drawDowns: stringArray().optional(),
+      drawDownTexts: drawDownTexts.optional(),
       otherFeatures: stringArray().optional(),
       leverages: LeverageSchema.optional(),
       consistencyRules: z.string(),

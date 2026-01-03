@@ -6,7 +6,6 @@ import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { generatePropFirmSlug } from "@/utils/utils";
 import { FirmParams } from "./firm.interface";
 import { CreateFirm, UpdateFirm } from "./firm.validation";
-import { lexicalToHtml } from "./firm.utils";
 
 const getAllFirms = async (query: FirmParams) => {
   query.isDeleted = false;
@@ -66,94 +65,6 @@ const createFirm = async (
   payload.logoUrl = await uploadToMinIO(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
-  const payoutPolicy = lexicalToHtml(payload.payoutPolicy || "");
-  const payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic || "");
-
-  const consistencyRules = lexicalToHtml(payload.consistencyRules || "");
-  const consistencyRulesArabic = lexicalToHtml(
-    payload.consistencyRulesArabic || ""
-  );
-
-  const allocationRules = lexicalToHtml(payload.allocationRules || "");
-  const allocationRulesArabic = lexicalToHtml(
-    payload.allocationRulesArabic || ""
-  );
-
-  const newsTradingAllowedRules = lexicalToHtml(
-    payload.newsTradingAllowedRules || ""
-  );
-  const newsTradingAllowedRulesArabic = lexicalToHtml(
-    payload.newsTradingAllowedRulesArabic || ""
-  );
-
-  const newsTradingNotAllowedRules = lexicalToHtml(
-    payload.newsTradingNotAllowedRules || ""
-  );
-  const newsTradingNotAllowedRulesArabic = lexicalToHtml(
-    payload.newsTradingNotAllowedRulesArabic || ""
-  );
-
-  const overnightAndWeekendsHolding = lexicalToHtml(
-    payload.overnightAndWeekendsHolding || ""
-  );
-  const overnightAndWeekendsHoldingArabic = lexicalToHtml(
-    payload.overnightAndWeekendsHoldingArabic || ""
-  );
-
-  const copyTradingAllowedRules = lexicalToHtml(
-    payload.copyTradingAllowedRules || ""
-  );
-  const copyTradingAllowedRulesArabic = lexicalToHtml(
-    payload.copyTradingAllowedRulesArabic || ""
-  );
-
-  const copyTradingNotAllowedRules = lexicalToHtml(
-    payload.copyTradingNotAllowedRules || ""
-  );
-  const copyTradingNotAllowedRulesArabic = lexicalToHtml(
-    payload.copyTradingNotAllowedRulesArabic || ""
-  );
-
-  const expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules || "");
-  const expertsAllowedRulesArabic = lexicalToHtml(
-    payload.expertsAllowedRulesArabic || ""
-  );
-
-  const expertsNotAllowedRules = lexicalToHtml(
-    payload.expertsNotAllowedRules || ""
-  );
-  const expertsNotAllowedRulesArabic = lexicalToHtml(
-    payload.expertsNotAllowedRulesArabic || ""
-  );
-
-  const riskManagement = lexicalToHtml(payload.riskManagement || "");
-  const riskManagementArabic = lexicalToHtml(
-    payload.riskManagementArabic || ""
-  );
-
-  const vpnVps = lexicalToHtml(payload.vpnVps || "");
-  const vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic || "");
-
-  const profitShare = lexicalToHtml(payload.profitShare || "");
-  const profitShareArabic = lexicalToHtml(payload.profitShareArabic || "");
-
-  const inactivityRules = lexicalToHtml(payload.inactivityRules || "");
-  const inactivityRulesArabic = lexicalToHtml(
-    payload.inactivityRulesArabic || ""
-  );
-
-  const prohibitedStrategies = lexicalToHtml(
-    payload.prohibitedStrategies || ""
-  );
-  const prohibitedStrategiesArabic = lexicalToHtml(
-    payload.prohibitedStrategiesArabic || ""
-  );
-
-  const scaleupPlans = payload.scaleupPlans?.map((plan) => ({
-    ...plan,
-    rules: lexicalToHtml(plan.rules || ""),
-    rulesArabic: lexicalToHtml(plan.rulesArabic || ""),
-  }));
 
   const firm = await prisma.firm.create({
     data: {
@@ -196,38 +107,6 @@ const createFirm = async (
       logoUrl: payload.logoUrl || "",
       slug,
       affiliateLink: payload.affiliateLink || "",
-      payoutPolicy,
-      consistencyRules,
-      allocationRules,
-      newsTradingAllowedRules,
-      newsTradingNotAllowedRules,
-      overnightAndWeekendsHolding,
-      copyTradingAllowedRules,
-      copyTradingNotAllowedRules,
-      expertsAllowedRules,
-      expertsNotAllowedRules,
-      riskManagement,
-      vpnVps,
-      profitShare,
-      inactivityRules,
-      prohibitedStrategies,
-      scaleupPlans,
-
-      payoutPolicyArabic,
-      consistencyRulesArabic,
-      allocationRulesArabic,
-      newsTradingAllowedRulesArabic,
-      newsTradingNotAllowedRulesArabic,
-      overnightAndWeekendsHoldingArabic,
-      copyTradingAllowedRulesArabic,
-      copyTradingNotAllowedRulesArabic,
-      expertsAllowedRulesArabic,
-      expertsNotAllowedRulesArabic,
-      riskManagementArabic,
-      vpnVpsArabic,
-      profitShareArabic,
-      inactivityRulesArabic,
-      prohibitedStrategiesArabic,
     },
   });
 
@@ -252,132 +131,6 @@ const updatePropFirm = async (
   // Generate slug if title changed
   if (payload.title && payload.title !== existedFirm.title) {
     payload.slug = await generatePropFirmSlug(payload.title);
-  }
-  if (payload.payoutPolicy) {
-    payload.payoutPolicy = lexicalToHtml(payload.payoutPolicy);
-  }
-  if (payload.consistencyRules) {
-    payload.consistencyRules = lexicalToHtml(payload.consistencyRules);
-  }
-
-  if (payload.allocationRules) {
-    payload.allocationRules = lexicalToHtml(payload.allocationRules);
-  }
-  if (payload.newsTradingAllowedRules) {
-    payload.newsTradingAllowedRules = lexicalToHtml(
-      payload.newsTradingAllowedRules
-    );
-  }
-  if (payload.newsTradingNotAllowedRules) {
-    payload.newsTradingNotAllowedRules = lexicalToHtml(
-      payload.newsTradingNotAllowedRules
-    );
-  }
-  if (payload.overnightAndWeekendsHolding) {
-    payload.overnightAndWeekendsHolding = lexicalToHtml(
-      payload.overnightAndWeekendsHolding
-    );
-  }
-  if (payload.copyTradingAllowedRules) {
-    payload.copyTradingAllowedRules = lexicalToHtml(
-      payload.copyTradingAllowedRules
-    );
-  }
-  if (payload.copyTradingNotAllowedRules) {
-    payload.copyTradingNotAllowedRules = lexicalToHtml(
-      payload.copyTradingNotAllowedRules
-    );
-  }
-  if (payload.expertsAllowedRules) {
-    payload.expertsAllowedRules = lexicalToHtml(payload.expertsAllowedRules);
-  }
-  if (payload.expertsNotAllowedRules) {
-    payload.expertsNotAllowedRules = lexicalToHtml(
-      payload.expertsNotAllowedRules
-    );
-  }
-  if (payload.riskManagement) {
-    payload.riskManagement = lexicalToHtml(payload.riskManagement);
-  }
-  if (payload.vpnVps) {
-    payload.vpnVps = lexicalToHtml(payload.vpnVps);
-  }
-  if (payload.profitShare) {
-    payload.profitShare = lexicalToHtml(payload.profitShare);
-  }
-  if (payload.inactivityRules) {
-    payload.inactivityRules = lexicalToHtml(payload.inactivityRules);
-  }
-  if (payload.prohibitedStrategies) {
-    payload.prohibitedStrategies = lexicalToHtml(payload.prohibitedStrategies);
-  }
-
-  if (payload.payoutPolicyArabic) {
-    payload.payoutPolicyArabic = lexicalToHtml(payload.payoutPolicyArabic);
-  }
-  if (payload.consistencyRulesArabic) {
-    payload.consistencyRulesArabic = lexicalToHtml(
-      payload.consistencyRulesArabic
-    );
-  }
-  if (payload.allocationRulesArabic) {
-    payload.allocationRulesArabic = lexicalToHtml(
-      payload.allocationRulesArabic
-    );
-  }
-  if (payload.newsTradingAllowedRulesArabic) {
-    payload.newsTradingAllowedRulesArabic = lexicalToHtml(
-      payload.newsTradingAllowedRulesArabic
-    );
-  }
-  if (payload.newsTradingNotAllowedRulesArabic) {
-    payload.newsTradingNotAllowedRulesArabic = lexicalToHtml(
-      payload.newsTradingNotAllowedRulesArabic
-    );
-  }
-  if (payload.overnightAndWeekendsHoldingArabic) {
-    payload.overnightAndWeekendsHoldingArabic = lexicalToHtml(
-      payload.overnightAndWeekendsHoldingArabic
-    );
-  }
-  if (payload.copyTradingAllowedRulesArabic) {
-    payload.copyTradingAllowedRulesArabic = lexicalToHtml(
-      payload.copyTradingAllowedRulesArabic
-    );
-  }
-  if (payload.copyTradingNotAllowedRulesArabic) {
-    payload.copyTradingNotAllowedRulesArabic = lexicalToHtml(
-      payload.copyTradingNotAllowedRulesArabic
-    );
-  }
-  if (payload.expertsAllowedRulesArabic) {
-    payload.expertsAllowedRulesArabic = lexicalToHtml(
-      payload.expertsAllowedRulesArabic
-    );
-  }
-  if (payload.expertsNotAllowedRulesArabic) {
-    payload.expertsNotAllowedRulesArabic = lexicalToHtml(
-      payload.expertsNotAllowedRulesArabic
-    );
-  }
-  if (payload.riskManagementArabic) {
-    payload.riskManagementArabic = lexicalToHtml(payload.riskManagementArabic);
-  }
-  if (payload.vpnVpsArabic) {
-    payload.vpnVpsArabic = lexicalToHtml(payload.vpnVpsArabic);
-  }
-  if (payload.profitShareArabic) {
-    payload.profitShareArabic = lexicalToHtml(payload.profitShareArabic);
-  }
-  if (payload.inactivityRulesArabic) {
-    payload.inactivityRulesArabic = lexicalToHtml(
-      payload.inactivityRulesArabic
-    );
-  }
-  if (payload.prohibitedStrategiesArabic) {
-    payload.prohibitedStrategiesArabic = lexicalToHtml(
-      payload.prohibitedStrategiesArabic
-    );
   }
 
   if (payload.leverages) {
@@ -460,12 +213,7 @@ const updatePropFirm = async (
       connect: payload.payoutMethods.map((id) => ({ id })),
     };
 
-  if (payload.scaleupPlans)
-    data.scaleupPlans = payload.scaleupPlans.map((plan) => ({
-      ...plan,
-      rules: lexicalToHtml(plan.rules || ""),
-      rulesArabic: lexicalToHtml(plan.rulesArabic || ""),
-    }));
+  if (payload.scaleupPlans) data.scaleupPlans = payload.scaleupPlans;
   // Perform update
   const updatedFirm = await prisma.firm.update({
     where: { id: firmId },
@@ -564,6 +312,7 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
         profitShareArabic: true,
         inactivityRulesArabic: true,
         prohibitedStrategiesArabic: true,
+        drawDownTexts: true,
       }),
       ...(!isFormData && {
         offers: {

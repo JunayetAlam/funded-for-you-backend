@@ -24,7 +24,7 @@ app.use(
       "http://31.220.111.98:3000",
       "http://localhost:3000",
       "http://localhost:3001",
-      "http://10.0.30.117:3000",
+      "http://10.0.30.216:3000",
     ],
     credentials: true,
   })
