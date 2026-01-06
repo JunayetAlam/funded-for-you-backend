@@ -63,10 +63,25 @@ const deleteFirm = catchAsync(async (req, res) => {
   });
 });
 
+const changeIndexOfFirm = catchAsync(async (req, res) => {
+  const { firmId } = req.params;
+  const { index } = req.body;
+
+  const data = await FirmService.changeIndexOfFirm(firmId, index);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Firm index changed successfully",
+    data: data,
+  });
+});
+
 export const FirmController = {
   createFirm,
   getAllFirms,
   updatePropFirm,
   getSingleFirm,
   deleteFirm,
+  changeIndexOfFirm,
 };

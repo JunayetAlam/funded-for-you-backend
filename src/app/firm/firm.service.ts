@@ -17,6 +17,7 @@ const getAllFirms = async (query: FirmParams) => {
     };
   }
   delete query.category;
+  query.sort = query.sort || "index";
   const firmQuery = new QueryBuilder(prisma.firm, query);
   const { data, meta } = await firmQuery
     .search(["title", "ceo"])
@@ -25,6 +26,7 @@ const getAllFirms = async (query: FirmParams) => {
       title: true,
       logoUrl: true,
       slug: true,
+      index: true,
       offerPercentage: true,
       yearsInOperation: true,
       platforms: {
@@ -356,10 +358,65 @@ const deleteFirm = async (firmId: string) => {
   return firm;
 };
 
+const changeIndexOfFirm = async (firmId: string, index: number) => {
+  const result = await prisma.$transaction(async (tx) => {
+    const item = await tx.firm.findUniqueOrThrow({
+      where: { id: firmId, isDeleted: false },
+      select: { index: true },
+    });
+
+    const oldIndex = item.index;
+
+    if (oldIndex === index) {
+      return null;
+    }
+
+    if (index < oldIndex) {
+      await tx.firm.updateMany({
+        where: {
+          index: {
+            gte: index,
+            lt: oldIndex,
+          },
+          isDeleted: false,
+        },
+        data: {
+          index: {
+            increment: 1,
+          },
+        },
+      });
+    } else {
+      await tx.firm.updateMany({
+        where: {
+          index: {
+            gt: oldIndex,
+            lte: index,
+          },
+          isDeleted: false,
+        },
+        data: {
+          index: {
+            decrement: 1,
+          },
+        },
+      });
+    }
+
+    return await tx.firm.update({
+      where: { id: firmId, isDeleted: false },
+      data: { index },
+    });
+  });
+
+  return result;
+};
+
 export const FirmService = {
   createFirm,
   getAllFirms,
   updatePropFirm,
   getSingleFirm,
   deleteFirm,
+  changeIndexOfFirm,
 };

@@ -33,5 +33,9 @@ router.patch(
 );
 
 router.delete("/:firmId", authorize("SUPER_ADMIN"), FirmController.deleteFirm);
-
+router.patch(
+  "/change-index/:firmId",
+  authorize("SUPER_ADMIN"),
+  FirmController.changeIndexOfFirm
+);
 export const FirmRoutes = router;

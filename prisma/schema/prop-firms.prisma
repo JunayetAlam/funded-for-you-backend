@@ -1,5 +1,6 @@
 model Firm {
     id                  String          @id @default(uuid())
+    index               Int             @default(0)
     slug                String          @unique
     firmType            FirmTypeEnum
     title               String
