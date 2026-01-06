@@ -57,8 +57,6 @@ const minimumTradingDays = z.array(
 const scaleupPlans = z.array(
   z.object({
     id: z.string().optional(),
-    type: z.string().optional(),
-    typeArabic: z.string().optional(),
     rules: z.string().optional(),
     rulesArabic: z.string().optional(),
   })

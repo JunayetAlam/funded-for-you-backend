@@ -92,6 +92,7 @@ const getOffersByFirmId = catchAsync(async (req, res) => {
       id: true,
       title: true,
       slug: true,
+
       logoUrl: true,
 
       offers: {
@@ -159,6 +160,8 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
           text: true,
           textArabic: true,
           id: true,
+          giftText: true,
+          giftTextArabic: true,
           offerPercentage: true,
           firmId: true,
         },
@@ -218,6 +221,8 @@ const getAllOffers = catchAsync(async (req, res) => {
       createdAt: true,
       showGift: true,
       isExclusive: true,
+      giftText: true,
+      giftTextArabic: true,
       text: true,
       textArabic: true,
       offerPercentage: true,

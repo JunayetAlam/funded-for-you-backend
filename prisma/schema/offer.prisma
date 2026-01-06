@@ -1,12 +1,14 @@
 model Offer {
     id String @id @default(uuid())
 
-    code            String
+    code            String?
     offerPercentage Float
     isExclusive     Boolean @default(false)
     text            String  @default("")
     textArabic      String  @default("")
     showGift        Boolean @default(false)
+    giftText        String?
+    giftTextArabic  String?
 
     firmId    String
     firm      Firm    @relation(fields: [firmId], references: [id])
