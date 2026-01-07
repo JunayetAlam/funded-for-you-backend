@@ -164,6 +164,7 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
           giftTextArabic: true,
           offerPercentage: true,
           firmId: true,
+          endDate: true,
         },
         orderBy: {
           createdAt: "desc",
@@ -227,6 +228,7 @@ const getAllOffers = catchAsync(async (req, res) => {
       textArabic: true,
       offerPercentage: true,
       firmId: true,
+      endDate: true,
       firm: {
         select: {
           logoUrl: true,

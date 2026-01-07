@@ -3,12 +3,13 @@ model Offer {
 
     code            String?
     offerPercentage Float
-    isExclusive     Boolean @default(false)
-    text            String  @default("")
-    textArabic      String  @default("")
-    showGift        Boolean @default(false)
+    isExclusive     Boolean   @default(false)
+    text            String    @default("")
+    textArabic      String    @default("")
+    showGift        Boolean   @default(false)
     giftText        String?
     giftTextArabic  String?
+    endDate         DateTime?
 
     firmId    String
     firm      Firm    @relation(fields: [firmId], references: [id])
