@@ -237,6 +237,7 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
       id: true,
       affiliateLink: true,
       title: true,
+      firmType: true,
       logoUrl: true,
       slug: true,
       ceo: true,
@@ -272,7 +273,7 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
         maxAllocation: true,
         payoutPolicy: true,
         consistencyRules: true,
-        firmType: true,
+
         offerCode: true,
         isPopular: true,
         restrictedCountries: true,
