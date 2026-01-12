@@ -2,10 +2,12 @@ model Leverage {
     id String @id @default(uuid())
 
     assets           String
-    firm             Firm   @relation(fields: [firmId], references: [id])
+    firm             Firm    @relation(fields: [firmId], references: [id])
     firmId           String
-    commission       String @default("")
-    commissionArabic String @default("")
+    commission       String  @default("")
+    commissionArabic String  @default("")
+    futureText       String? @default("")
+    futureTextArabic String? @default("")
 
     step1Min   Int?
     step1Limit Int?

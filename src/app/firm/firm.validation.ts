@@ -21,6 +21,8 @@ const LeverageSchema = z.array(
     step4Limit: z.number().int().min(0).optional(),
     commission: z.string().optional(),
     commissionArabic: z.string().optional(),
+    futureText: z.string().optional(),
+    futureTextArabic: z.string().optional(),
   })
 );
 
