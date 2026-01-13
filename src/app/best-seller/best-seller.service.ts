@@ -355,7 +355,12 @@ const deleteBestSeller = catchAsync(async (req, res) => {
 const getBestSeller = catchAsync(async (req, res) => {
   const id = req.params.id;
   const result = await prisma.bestSeller.findUniqueOrThrow({
-    where: { id },
+    where: {
+      id,
+      firm: {
+        isDeleted: false,
+      },
+    },
     select: {
       id: true,
       weeklyRank: true,
@@ -403,6 +408,9 @@ const getAllBestSeller = catchAsync(async (req, res) => {
   const query: Record<string, any> = req.query;
 
   query.sort = query.sort || "rank";
+  query.firm = {
+    isDeleted: false,
+  };
   const bestSellerQuery = new QueryBuilder(prisma.bestSeller, query);
   const result = await bestSellerQuery
     .search(["firm.title"])

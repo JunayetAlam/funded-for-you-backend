@@ -94,6 +94,7 @@ const getOffersByFirmId = catchAsync(async (req, res) => {
       slug: true,
 
       logoUrl: true,
+      affiliateLink: true,
 
       offers: {
         where: {
@@ -146,6 +147,7 @@ const getAllOffersByFirm = catchAsync(async (req, res) => {
       title: true,
       slug: true,
       logoUrl: true,
+      affiliateLink: true,
       offers: {
         where: {
           isDeleted: false,
@@ -234,6 +236,7 @@ const getAllOffers = catchAsync(async (req, res) => {
           logoUrl: true,
           title: true,
           slug: true,
+          affiliateLink: true,
         },
       },
     })
