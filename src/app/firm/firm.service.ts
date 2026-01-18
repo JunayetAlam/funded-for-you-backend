@@ -42,11 +42,7 @@ const getAllFirms = async (query: FirmParams) => {
       maxAllocation: true,
       country: true,
       offerCode: true,
-      leverages: {
-        select: {
-          assets: true,
-        },
-      },
+      typeOfInstruments: true,
     })
     .filter()
     .sort()
@@ -62,7 +58,7 @@ const getAllFirms = async (query: FirmParams) => {
 
 const createFirm = async (
   payload: CreateFirm["body"] & { logoUrl?: string },
-  logoFile: Express.Multer.File
+  logoFile: Express.Multer.File,
 ) => {
   payload.logoUrl = await uploadToMinIO(logoFile);
 
@@ -87,27 +83,7 @@ const createFirm = async (
       offers: {
         connect: [],
       },
-      leverages: {
-        createMany: {
-          data: (payload?.leverages ?? []).map((leverage) => ({
-            assets: leverage.assets,
-            commission: leverage.commission,
-            commissionArabic: leverage.commissionArabic,
-            futureText: leverage.futureText || "",
-            futureTextArabic: leverage.futureTextArabic || "",
-            instantMin: leverage.instantMin,
-            instantLimit: leverage.instantLimit,
-            step1Min: leverage.step1Min,
-            step1Limit: leverage.step1Limit,
-            step2Min: leverage.step2Min,
-            step2Limit: leverage.step2Limit,
-            step3Min: leverage.step3Min,
-            step3Limit: leverage.step3Limit,
-            step4Min: leverage.step4Min,
-            step4Limit: leverage.step4Limit,
-          })),
-        },
-      },
+
       logoUrl: payload.logoUrl || "",
       slug,
       affiliateLink: payload.affiliateLink || "",
@@ -120,11 +96,10 @@ const createFirm = async (
 const updatePropFirm = async (
   firmId: string,
   payload: UpdateFirm["body"] & { logoUrl?: string; slug?: string },
-  logoFile?: Express.Multer.File
+  logoFile?: Express.Multer.File,
 ) => {
   const existedFirm = await prisma.firm.findUnique({
     where: { id: firmId, isDeleted: false },
-    include: { leverages: true },
   });
   if (!existedFirm) throw new AppError(httpStatus.NOT_FOUND, "Firm not found");
 
@@ -137,66 +112,6 @@ const updatePropFirm = async (
     payload.slug = await generatePropFirmSlug(payload.title);
   }
 
-  if (payload.leverages) {
-    const deletedLeverages = existedFirm.leverages.filter(
-      (leverage) => !(payload.leverages || []).some((l) => l.id === leverage.id)
-    );
-    const deletedLeveragesIds = deletedLeverages.map((leverage) => leverage.id);
-    await prisma.leverage.deleteMany({
-      where: {
-        id: {
-          in: deletedLeveragesIds,
-        },
-      },
-    });
-    payload.leverages.forEach(async (leverage) => {
-      if (leverage.id) {
-        await prisma.leverage.update({
-          where: { id: leverage.id },
-          data: {
-            assets: leverage.assets,
-            commission: leverage.commission,
-            commissionArabic: leverage.commissionArabic,
-            futureText: leverage.futureText || "",
-            futureTextArabic: leverage.futureTextArabic || "",
-            instantMin: leverage.instantMin,
-            instantLimit: leverage.instantLimit,
-            step1Min: leverage.step1Min,
-            step1Limit: leverage.step1Limit,
-            step2Min: leverage.step2Min,
-            step2Limit: leverage.step2Limit,
-            step3Min: leverage.step3Min,
-            step3Limit: leverage.step3Limit,
-            step4Min: leverage.step4Min,
-            step4Limit: leverage.step4Limit,
-          },
-        });
-      } else {
-        await prisma.leverage.create({
-          data: {
-            assets: leverage.assets,
-            firmId: firmId,
-            commission: leverage.commission,
-            commissionArabic: leverage.commissionArabic,
-            futureText: leverage?.futureText || "",
-            futureTextArabic: leverage?.futureTextArabic || "",
-            instantMin: leverage.instantMin,
-            instantLimit: leverage.instantLimit,
-            step1Min: leverage.step1Min,
-            step1Limit: leverage.step1Limit,
-            step2Min: leverage.step2Min,
-            step2Limit: leverage.step2Limit,
-            step3Min: leverage.step3Min,
-            step3Limit: leverage.step3Limit,
-            step4Min: leverage.step4Min,
-            step4Limit: leverage.step4Limit,
-          },
-        });
-      }
-    });
-  }
-  delete payload.leverages;
-  // Build update data
   const data: any = payload;
 
   // Relational fields
@@ -275,11 +190,13 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
         offerPercentage: true,
         typeOfInstruments: true,
         countries: true,
-        leverages: true,
         maxAllocation: true,
         payoutPolicy: true,
         consistencyRules: true,
-
+        leverage: true,
+        leverageArabic: true,
+        commission: true,
+        commissionArabic: true,
         offerCode: true,
         isPopular: true,
         restrictedCountries: true,
@@ -302,9 +219,13 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
         inactivityRules: true,
         prohibitedStrategies: true,
         accountSizes: true,
+        accountSizesArabic: true,
         dailyMaxLoss: true,
+        dailyMaxLossArabic: true,
         minimumTradingDays: true,
+        minimumTradingDaysArabic: true,
         scaleupPlans: true,
+        scaleupPlansArabic: true,
 
         payoutPolicyArabic: true,
         consistencyRulesArabic: true,

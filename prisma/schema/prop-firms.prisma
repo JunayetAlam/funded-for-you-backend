@@ -22,23 +22,32 @@ model Firm {
     consistencyRules       String @default("")
     consistencyRulesArabic String @default("")
 
-    affiliateLink   String
-    maxAllocation   Int         @default(0)
-    country         String      @default("Kuwait")
-    programTypes    StepsEnum[] @default([STEP1])
-    leverages       Leverage[]
-    drawDowns       String[]
-    drawDownTexts   Json[]
-    otherFeatures   String[]
-    offerPercentage Float?
-    offerCode       String?     @default("")
-    isPopular       Boolean     @default(false)
-    logoUrl         String
+    affiliateLink    String
+    maxAllocation    Int         @default(0)
+    country          String      @default("Kuwait")
+    programTypes     StepsEnum[] @default([STEP1])
+    leverage         String?     @default("")
+    leverageArabic   String?     @default("")
+    commission       String?     @default("")
+    commissionArabic String?     @default("")
+    drawDown         String?     @default("")
+    drawDownArabic   String?     @default("")
+    drawDowns        String[]
+    drawDownTexts    Json[]
+    otherFeatures    String[]
+    offerPercentage  Float?
+    offerCode        String?     @default("")
+    isPopular        Boolean     @default(false)
+    logoUrl          String
 
-    accountSizes       Json[]
-    dailyMaxLoss       Json[]
-    minimumTradingDays Json[]
-    scaleupPlans       Json[]
+    accountSizes             String? @default("")
+    accountSizesArabic       String? @default("")
+    dailyMaxLoss             String? @default("")
+    dailyMaxLossArabic       String? @default("")
+    minimumTradingDays       String? @default("")
+    minimumTradingDaysArabic String? @default("")
+    scaleupPlans             String? @default("")
+    scaleupPlansArabic       String? @default("")
 
     allocationRules       String @default("")
     allocationRulesArabic String @default("")
