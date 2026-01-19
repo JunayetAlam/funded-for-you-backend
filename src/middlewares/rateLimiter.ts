@@ -1,15 +1,12 @@
 import AppError from "@/helpers/errors/AppError";
-import { NextFunction } from "express";
 import rateLimit from "express-rate-limit";
 import httpStatusCode from "http-status";
 
-const rateLimiterMiddleware = (_req: any, _res: any, _next: NextFunction) => {
-  rateLimit({
-    windowMs: 10 * 60 * 1000,
-    limit: 100,
-    message: "Too many requests from this IP, please try again later.",
-  });
-};
+const rateLimiterMiddleware = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  limit: 100, // max 100 requests per IP
+  message: "Too many requests from this IP, please try again later.",
+});
 
 export default rateLimiterMiddleware;
 
@@ -22,7 +19,7 @@ export const requestsLimiter = (time = 10, limit = 50, message?: string) =>
     handler: (req: any, _res: any /*, next?: any */) => {
       // calculate remaining time in seconds
       const retryAfter = Math.ceil(
-        (req.rateLimit?.resetTime?.getTime() - Date.now()) / 1000
+        (req.rateLimit?.resetTime?.getTime() - Date.now()) / 1000,
       );
       throw new AppError(
         httpStatusCode.TOO_MANY_REQUESTS,
@@ -30,7 +27,7 @@ export const requestsLimiter = (time = 10, limit = 50, message?: string) =>
         {
           errorType: "rate_limit",
           remainingTime: retryAfter,
-        }
+        },
       );
     },
   });

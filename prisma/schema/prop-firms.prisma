@@ -4,7 +4,6 @@ model Firm {
     slug                String          @unique
     firmType            FirmTypeEnum
     title               String
-    yearsInOperation    Float
     dateEstablished     DateTime?
     ceo                 String          @default("")
     hidden              Boolean         @default(false)

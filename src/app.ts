@@ -12,10 +12,11 @@ import cors from "cors";
 import express, { Application } from "express";
 import helmet from "helmet";
 import path from "path";
-
+import rateLimiterMiddleware from "./middlewares/rateLimiter";
 const app: Application = express();
 
 // Security middlewares
+app.use(rateLimiterMiddleware);
 app.use(helmet());
 app.use(
   cors({
@@ -26,7 +27,7 @@ app.use(
       "http://10.0.30.216:3000",
     ],
     credentials: true,
-  })
+  }),
 );
 
 // Parsers

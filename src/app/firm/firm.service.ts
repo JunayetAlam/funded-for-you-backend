@@ -28,7 +28,6 @@ const getAllFirms = async (query: FirmParams) => {
       slug: true,
       index: true,
       offerPercentage: true,
-      yearsInOperation: true,
       platforms: {
         where: {
           isDeleted: false,
@@ -163,7 +162,6 @@ const getSingleFirm = async (firmId: string, query: Record<string, any>) => {
       slug: true,
       ceo: true,
       dateEstablished: true,
-      yearsInOperation: true,
       country: true,
       ...(!isFormData && {
         _count: {

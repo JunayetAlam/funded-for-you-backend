@@ -16,7 +16,6 @@ const createFirm = z.object({
     .object({
       firmType: z.enum(FirmTypeEnum),
       title: z.string().min(1),
-      yearsInOperation: z.number().int().min(0),
       dateEstablished: z.coerce.date().optional(),
       ceo: z.string().min(1).optional(),
       hidden: z.boolean().optional(),
@@ -94,7 +93,6 @@ const updateFirm = z.object({
   body: z
     .object({
       title: z.string().min(1).optional(),
-      yearsInOperation: z.number().int().min(0).optional(),
       dateEstablished: z.coerce.date().optional(),
       ceo: z.string().min(1).optional(),
       hidden: z.boolean().optional(),
