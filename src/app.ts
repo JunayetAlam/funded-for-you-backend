@@ -3,7 +3,6 @@ import {
   errorMiddleware,
   i18nextMiddleware,
   notFoundMiddleware,
-  requestLogger,
   rootMiddleware,
 } from "@/middlewares";
 import router from "@/routes";
