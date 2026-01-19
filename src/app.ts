@@ -42,7 +42,7 @@ app.use("/upload", express.static(path.join(process.cwd(), "upload")));
 // API routes
 app.use(attachUser);
 app.use(i18nextMiddleware);
-app.use(requestLogger);
+// app.use(requestLogger);
 
 app.get("/", rootMiddleware);
 

@@ -46,8 +46,41 @@ const deleteChallenge = catchAsync(async (req, res) => {
 });
 
 const getAllChallenge = catchAsync(async (req, res) => {
-  const query: Record<string, unknown> = req.query;
+  const query: Record<string, any> = req.query;
   query.isDeleted = false;
+
+  console.log(query);
+  if (query["firm.range_yearsInOperation"]) {
+    const range = query["firm.range_yearsInOperation"].split("-");
+    //range_yearsInOperation= 1-2 || 2-5 || 5+
+    console.log(query["firm.range_yearsInOperation"]);
+    const isPlus = range[0].includes("+");
+    const firstYearNumber =
+      range.length === 1 ? (isPlus ? Number(range[0]) : 0) : Number(range[0]);
+    const secondYearNumber =
+      range.length === 1 ? (isPlus ? 0 : Number(range[0])) : Number(range[1]);
+
+    const currentYear = new Date().getFullYear();
+    const firstYear = currentYear - firstYearNumber;
+    const lastYear = currentYear - secondYearNumber;
+    ((query["firm.dateEstablished"] = {
+      ...(isPlus ||
+        (range.length > 1 && {
+          lte: new Date(new Date().setFullYear(firstYear)),
+        })),
+      ...(!isPlus && {
+        gte: new Date(
+          new Date().setFullYear(
+            lastYear,
+            new Date().getMonth() <= 5 ? 0 : 6,
+            1,
+          ),
+        ),
+      }),
+    }),
+      console.log(query));
+    delete query["firm.range_yearsInOperation"];
+  }
   const firmQuery = new QueryBuilder(prisma.challenge, query);
   const result = await firmQuery
     .search(["id", "title", "firm", "affiliateLink"])

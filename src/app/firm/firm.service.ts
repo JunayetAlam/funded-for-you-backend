@@ -6,6 +6,7 @@ import { deleteFromMinIO, uploadToMinIO } from "@/lib/uploadFileToStorage";
 import { generatePropFirmSlug } from "@/utils/utils";
 import { FirmParams } from "./firm.interface";
 import { CreateFirm, UpdateFirm } from "./firm.validation";
+import { Firm } from "@prisma/client";
 
 const getAllFirms = async (query: FirmParams) => {
   query.isDeleted = false;
@@ -15,6 +16,46 @@ const getAllFirms = async (query: FirmParams) => {
     query.createdAt = {
       gte: new Date(new Date().setDate(new Date().getDate() - 30)),
     };
+  }
+  if (query.range_yearsInOperation) {
+    const range = query.range_yearsInOperation.split("-");
+    //range_yearsInOperation= 1-2 || 2-5 || 5+
+    console.log(query.range_yearsInOperation);
+    const isPlus = range[0].includes("+");
+    const firstYearNumber =
+      range.length === 1 ? (isPlus ? Number(range[0]) : 0) : Number(range[0]);
+    const secondYearNumber =
+      range.length === 1 ? (isPlus ? 0 : Number(range[0])) : Number(range[1]);
+
+    const currentYear = new Date().getFullYear();
+    const firstYear = currentYear - firstYearNumber;
+    const lastYear = currentYear - secondYearNumber;
+    console.log({ currentYear, firstYear, lastYear });
+    query.dateEstablished = {
+      ...(isPlus ||
+        (range.length > 1 && {
+          lte: new Date(new Date().setFullYear(firstYear)),
+        })),
+      ...(!isPlus && {
+        gte: new Date(
+          new Date().setFullYear(
+            lastYear,
+            new Date().getMonth() <= 5 ? 0 : 6,
+            1,
+          ),
+        ),
+      }),
+    };
+    console.log(query.dateEstablished);
+    // console.log(query.dateEstablished);
+    delete query.range_yearsInOperation;
+  }
+  if (query.sort?.includes("yearsInOperation")) {
+    if (query.sort === "yearsInOperation") {
+      query.sort = "dateEstablished";
+    } else if (query.sort === "-yearsInOperation") {
+      query.sort = "-dateEstablished";
+    }
   }
   delete query.category;
   query.sort = query.sort || "index";
@@ -28,6 +69,7 @@ const getAllFirms = async (query: FirmParams) => {
       slug: true,
       index: true,
       offerPercentage: true,
+      dateEstablished: true,
       platforms: {
         where: {
           isDeleted: false,
@@ -49,9 +91,15 @@ const getAllFirms = async (query: FirmParams) => {
     .exclude()
     .execute();
 
-  const formattedData = data.map((firm: any) => ({
+  const formattedData: Firm[] = data.map((firm: Firm) => ({
     ...firm,
   }));
+  console.log(
+    formattedData.map((item) => ({
+      title: item.title,
+      dateEstablished: item.dateEstablished,
+    })),
+  );
   return { data: formattedData, meta };
 };
 
