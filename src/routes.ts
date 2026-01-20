@@ -13,6 +13,7 @@ import { SpreadRoutes } from "./app/spread/spread.route";
 import { UsersRoutes } from "./app/users/users.route";
 import { OfferRoutes } from "./app/offer/offer.route";
 import { BestSellerRoutes } from "./app/best-seller/best-seller.route";
+import { NewsRoutes } from "./app/news/news.route";
 
 const router: Router = express.Router();
 
@@ -80,6 +81,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/best-sellers",
     route: BestSellerRoutes,
+  },
+  {
+    path: "/news",
+    route: NewsRoutes,
   },
 ];
 
