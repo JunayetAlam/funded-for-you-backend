@@ -45,12 +45,8 @@ const deleteNews = catchAsync(async (req, res) => {
 });
 
 const getAllNews = catchAsync(async (req, res) => {
-  const tab: "currentWeek" | "previousWeek" | "nextWeek" | undefined =
-    (req.query.tab as
-      | "currentWeek"
-      | "previousWeek"
-      | "nextWeek"
-      | undefined) || "currentWeek";
+  const tab: "current" | "previous" | "next" | undefined =
+    (req.query.tab as "current" | "previous" | "next" | undefined) || "current";
 
   const now = new Date();
   let lteDate = new Date();
@@ -68,12 +64,12 @@ const getAllNews = catchAsync(async (req, res) => {
 
   // Set date ranges based on tab
   switch (tab) {
-    case "currentWeek":
+    case "current":
       gteDate = startOfCurrentWeek; // Sunday 12:00 AM
       lteDate = endOfCurrentWeek; // Saturday 11:59 PM
       break;
 
-    case "previousWeek":
+    case "previous":
       gteDate = new Date(startOfCurrentWeek);
       gteDate.setDate(startOfCurrentWeek.getDate() - 7);
       gteDate.setHours(0, 0, 0, 0); // Previous Sunday 12:00 AM
@@ -83,7 +79,7 @@ const getAllNews = catchAsync(async (req, res) => {
       lteDate.setHours(23, 59, 59, 999); // Previous Saturday 11:59 PM
       break;
 
-    case "nextWeek":
+    case "next":
       gteDate = new Date(endOfCurrentWeek);
       gteDate.setDate(endOfCurrentWeek.getDate() + 1);
       gteDate.setHours(0, 0, 0, 0); // Next Sunday 12:00 AM
@@ -110,21 +106,26 @@ const getAllNews = catchAsync(async (req, res) => {
     },
   });
 
-  const groupByDay = result.reduce(
-    (acc, news) => {
-      const newsDate = new Date(news.dateAndTime);
-      const dateKey = newsDate.toISOString().split("T")[0];
+  const groupByDay = Object.entries(
+    result.reduce(
+      (acc, news) => {
+        const newsDate = new Date(news.dateAndTime);
+        const dateKey = newsDate.toISOString().split("T")[0];
 
-      if (!acc[dateKey]) {
-        acc[dateKey] = [];
-      }
+        if (!acc[dateKey]) {
+          acc[dateKey] = [];
+        }
 
-      acc[dateKey].push(news);
+        acc[dateKey].push(news);
 
-      return acc;
-    },
-    {} as Record<string, typeof result>,
-  );
+        return acc;
+      },
+      {} as Record<string, typeof result>,
+    ),
+  ).map(([date, news]) => ({
+    date,
+    news,
+  }));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
