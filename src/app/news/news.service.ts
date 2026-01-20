@@ -1,7 +1,6 @@
 import { prisma } from "@/db";
 import catchAsync from "@/utils/catchAsync";
 import sendResponse from "@/utils/sendResponse";
-import { News } from "@prisma/client";
 import httpStatus from "http-status";
 
 const createNews = catchAsync(async (req, res) => {
