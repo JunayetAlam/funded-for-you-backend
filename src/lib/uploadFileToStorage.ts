@@ -60,7 +60,6 @@ export const uploadToMinIO = async <T extends MulterFile | MulterFile[]>(
         `${protocol}://${endpoint}${port}/${bucketName}/${fileName}`
       );
     } catch (error) {
-      console.log({ error });
       console.error(`Error uploading file: ${file?.originalname}`, error);
       throw new Error(`Failed to upload file: ${file?.originalname}`);
     }
@@ -79,14 +78,12 @@ export const deleteFromMinIO = async (
 
   for (const fileUrl of files) {
     try {
-      console.log({ fileUrl });
       if (!fileUrl) return;
       const url = new URL(fileUrl);
       const pathParts = url.pathname.split("/"); // ['', 'bucketName', 'folder', ...]
       const fileName = pathParts.slice(2).join("/"); // remove bucket name
 
       await minioClient.removeObject(bucketName, fileName);
-      console.log(`File deleted successfully: ${fileName}`);
     } catch (error: any) {
       console.error(`Error deleting file: ${fileUrl}`, error);
     }

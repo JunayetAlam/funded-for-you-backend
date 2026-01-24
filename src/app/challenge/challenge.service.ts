@@ -49,11 +49,9 @@ const getAllChallenge = catchAsync(async (req, res) => {
   const query: Record<string, any> = req.query;
   query.isDeleted = false;
 
-  console.log(query);
   if (query["firm.range_yearsInOperation"]) {
     const range = query["firm.range_yearsInOperation"].split("-");
     //range_yearsInOperation= 1-2 || 2-5 || 5+
-    console.log(query["firm.range_yearsInOperation"]);
     const isPlus = range[0].includes("+");
     const firstYearNumber =
       range.length === 1 ? (isPlus ? Number(range[0]) : 0) : Number(range[0]);
@@ -63,7 +61,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
     const currentYear = new Date().getFullYear();
     const firstYear = currentYear - firstYearNumber;
     const lastYear = currentYear - secondYearNumber;
-    ((query["firm.dateEstablished"] = {
+    query["firm.dateEstablished"] = {
       ...(isPlus ||
         (range.length > 1 && {
           lte: new Date(new Date().setFullYear(firstYear)),
@@ -77,8 +75,7 @@ const getAllChallenge = catchAsync(async (req, res) => {
           ),
         ),
       }),
-    }),
-      console.log(query));
+    };
     delete query["firm.range_yearsInOperation"];
   }
   const firmQuery = new QueryBuilder(prisma.challenge, query);

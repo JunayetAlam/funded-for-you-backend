@@ -106,7 +106,6 @@ const updateMyProfile = catchAsync(async (req, res) => {
 });
 
 const getSurvey = catchAsync(async (req, res) => {
-  console.log(req.user.id);
   const result = await UsersService.getSurvey(req.user.id);
 
   sendResponse(res, {

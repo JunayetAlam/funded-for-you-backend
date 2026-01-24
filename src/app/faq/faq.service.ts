@@ -10,7 +10,9 @@ import {
 } from "./faq.validation";
 
 const getAllFaq = async (query: QueryT) => {
+  query.sort = "index";
   const faqQuery = new QueryBuilder(prisma.fAQ, query);
+
 
   const { data, meta } = await faqQuery
     .search(["question", "id"])
@@ -22,6 +24,7 @@ const getAllFaq = async (query: QueryT) => {
       createdAt: true,
       answerArabic: true,
       questionArabic: true,
+      index: true,
     })
     .paginate()
     .execute();
@@ -48,6 +51,13 @@ const createFaq = async (faqData: CreateFAQInput["body"]) => {
     select: { id: true },
   });
 
+  const lastIndex = await prisma.fAQ.findFirst({
+    orderBy: {
+      index: "desc",
+    },
+  });
+  const index = lastIndex ? lastIndex.index + 1 : 0;
+
   if (faqExists) {
     throw new AppError(
       httpStatus.NOT_ACCEPTABLE,
@@ -56,15 +66,27 @@ const createFaq = async (faqData: CreateFAQInput["body"]) => {
   }
 
   const createdFaq = await prisma.fAQ.create({
-    data: faqData,
+    data: {
+      ...faqData,
+      index,
+    },
   });
 
   return { message: "FAQ created successfully", faq: createdFaq };
 };
 
 const createManyFaqs = async (faqData: CreateManyFAQInput["body"]) => {
+  const lastIndex = await prisma.fAQ.findFirst({
+    orderBy: {
+      index: "desc",
+    },
+  });
+  const index = lastIndex ? lastIndex.index + 1 : 0;
   const createdFaqs = await prisma.fAQ.createMany({
-    data: faqData.faqs,
+    data: faqData.faqs.map((faq, idx) => ({
+      ...faq,
+      index: index + idx,
+    })),
   });
 
   return { message: "FAQs created successfully", faqs: createdFaqs };
@@ -120,6 +142,59 @@ const updateFaq = async (faqId: string, faqData: UpdateFAQInput["body"]) => {
   return { message: "FAQ updated successfully", faq: updatedFaq };
 };
 
+const changeIndexOfFAQ = async (faqId: string, index: number) => {
+  const result = await prisma.$transaction(async (tx) => {
+    const item = await tx.fAQ.findUniqueOrThrow({
+      where: { id: faqId },
+      select: { index: true },
+    });
+
+    const oldIndex = item.index;
+
+    if (oldIndex === index) {
+      return null;
+    }
+
+    if (index < oldIndex) {
+      await tx.fAQ.updateMany({
+        where: {
+          index: {
+            gte: index,
+            lt: oldIndex,
+          },
+        },
+        data: {
+          index: {
+            increment: 1,
+          },
+        },
+      });
+    } else {
+      await tx.fAQ.updateMany({
+        where: {
+          index: {
+            gt: oldIndex,
+            lte: index,
+          },
+        },
+        data: {
+          index: {
+            decrement: 1,
+          },
+        },
+      });
+    }
+
+    return await tx.fAQ.update({
+      where: { id: faqId },
+      data: { index },
+    });
+  });
+
+  return result;
+};
+
+
 export const FAQService = {
   getAllFaq,
   getSingleFaq,
@@ -127,4 +202,5 @@ export const FAQService = {
   createManyFaqs,
   deleteFaq,
   updateFaq,
+  changeIndexOfFAQ,
 };

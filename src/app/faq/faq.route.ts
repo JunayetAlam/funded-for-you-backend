@@ -40,4 +40,12 @@ router.patch(
   validateRequest(FAQValidation.updateFAQ),
   FAQController.updateFaq
 );
+
+router.patch(
+  "/change-index/:faqId",
+  authorize("SUPER_ADMIN"),
+  validateRequest(FAQValidation.changeIndex),
+  FAQController.changeIndexOfFAQ
+);
+
 export const FAQRoutes = router;

@@ -69,12 +69,19 @@ const deleteFAQ = z.object({
   }),
 });
 
+const changeIndex = z.object({
+  body: z.object({
+    index: z.number(),
+  }),
+});
+
 export const FAQValidation = {
   createFAQ,
   createManyFAQ,
   updateFAQ,
   deleteFAQ,
   getSingleFaq,
+  changeIndex
 };
 
 export type CreateFAQInput = z.infer<typeof createFAQ>;

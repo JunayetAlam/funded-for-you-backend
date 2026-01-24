@@ -20,7 +20,6 @@ const getAllFirms = async (query: FirmParams) => {
   if (query.range_yearsInOperation) {
     const range = query.range_yearsInOperation.split("-");
     //range_yearsInOperation= 1-2 || 2-5 || 5+
-    console.log(query.range_yearsInOperation);
     const isPlus = range[0].includes("+");
     const firstYearNumber =
       range.length === 1 ? (isPlus ? Number(range[0]) : 0) : Number(range[0]);
@@ -30,7 +29,6 @@ const getAllFirms = async (query: FirmParams) => {
     const currentYear = new Date().getFullYear();
     const firstYear = currentYear - firstYearNumber;
     const lastYear = currentYear - secondYearNumber;
-    console.log({ currentYear, firstYear, lastYear });
     query.dateEstablished = {
       ...(isPlus ||
         (range.length > 1 && {
@@ -46,8 +44,6 @@ const getAllFirms = async (query: FirmParams) => {
         ),
       }),
     };
-    console.log(query.dateEstablished);
-    // console.log(query.dateEstablished);
     delete query.range_yearsInOperation;
   }
   if (query.sort?.includes("yearsInOperation")) {
@@ -94,12 +90,7 @@ const getAllFirms = async (query: FirmParams) => {
   const formattedData: Firm[] = data.map((firm: Firm) => ({
     ...firm,
   }));
-  console.log(
-    formattedData.map((item) => ({
-      title: item.title,
-      dateEstablished: item.dateEstablished,
-    })),
-  );
+
   return { data: formattedData, meta };
 };
 
@@ -110,6 +101,15 @@ const createFirm = async (
   payload.logoUrl = await uploadToMinIO(logoFile);
 
   const slug = await generatePropFirmSlug(payload.title);
+  const lastIndex = await prisma.firm.findFirst({
+    where: {
+      isDeleted: false,
+    },
+    orderBy: {
+      index: "desc",
+    },
+  });
+  const index = lastIndex ? lastIndex.index + 1 : 0;
 
   const firm = await prisma.firm.create({
     data: {
@@ -134,6 +134,7 @@ const createFirm = async (
       logoUrl: payload.logoUrl || "",
       slug,
       affiliateLink: payload.affiliateLink || "",
+      index
     },
   });
 

@@ -69,6 +69,18 @@ const updateFaq = catchAsync(async (req, res) => {
   });
 });
 
+const changeIndexOfFAQ = catchAsync(async (req, res) => {
+  const { faqId } = req.params;
+  const { index } = req.body;
+  const data = await FAQService.changeIndexOfFAQ(faqId, index);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "FAQ index changed successfully",
+    data,
+  });
+});
+
 export const FAQController = {
   getAllFaq,
   getSingleFaq,
@@ -76,4 +88,5 @@ export const FAQController = {
   createManyFaqs,
   deleteFaq,
   updateFaq,
+  changeIndexOfFAQ,
 };
