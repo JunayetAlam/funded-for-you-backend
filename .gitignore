@@ -7,3 +7,5 @@ node_modules
 .upload
 
 /src/generated/prisma
+
+.env
